@@ -59,16 +59,6 @@
     .table-container::-webkit-scrollbar-thumb:hover {
       background: #64748b;
     }
-    .sticky-col-right {
-      position: sticky;
-      right: 0;
-      z-index: 10;
-    }
-    .sticky-col-left {
-      position: sticky;
-      left: 0;
-      z-index: 10;
-    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -80,7 +70,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white">
 
-  <!-- Toast Notification Container (Replaces alert) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- ==================== 1. LOGIN SCREEN ==================== -->
@@ -127,7 +117,7 @@
         </div>
       </div>
 
-      <!-- Login Form & Quick Demo Accounts -->
+      <!-- Login Form -->
       <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
         <div class="mb-6">
           <h2 class="text-2xl font-bold text-slate-800">تسجيل الدخول للنظام</h2>
@@ -170,60 +160,6 @@
             <span>دخول إلى النظام</span>
           </button>
         </form>
-
-        <!-- Quick Demo Logins -->
-        <div class="mt-7 pt-5 border-t border-slate-200">
-          <p class="text-xs font-bold text-slate-500 mb-3 flex items-center gap-1.5">
-            <i class="fa-solid fa-bolt text-amber-500"></i>
-            <span>دخول سريع للتجربة (كلمة المرور الافتراضية: 1234):</span>
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="quickLogin('admin', '1234')"
-              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-slate-800 hover:bg-slate-50 transition flex items-center justify-between group">
-              <div>
-                <div class="text-xs font-bold text-slate-800">مدير العمليات (Admin)</div>
-                <div class="text-[11px] text-emerald-700 font-semibold">جميع الفروع + رفع Excel</div>
-              </div>
-              <span class="text-xs bg-slate-800 text-white px-2 py-1 rounded-lg group-hover:bg-emerald-600 transition">admin</span>
-            </button>
-
-            <button type="button" onclick="quickLogin('imbaba', '1234')"
-              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
-              <div>
-                <div class="text-xs font-bold text-slate-800">فرع إمبابة (كود 1)</div>
-                <div class="text-[11px] text-slate-500">بيانات فرع إمبابة فقط</div>
-              </div>
-              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">imbaba</span>
-            </button>
-
-            <button type="button" onclick="quickLogin('matariya', '1234')"
-              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
-              <div>
-                <div class="text-xs font-bold text-slate-800">فرع المطرية (كود 2)</div>
-                <div class="text-[11px] text-slate-500">بيانات فرع المطرية فقط</div>
-              </div>
-              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">matariya</span>
-            </button>
-
-            <button type="button" onclick="quickLogin('shoubra', '1234')"
-              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
-              <div>
-                <div class="text-xs font-bold text-slate-800">فرع شبرا مصر (كود 3)</div>
-                <div class="text-[11px] text-slate-500">بيانات فرع شبرا مصر فقط</div>
-              </div>
-              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">shoubra</span>
-            </button>
-
-            <button type="button" onclick="quickLogin('minya1', '1234')"
-              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group sm:col-span-2">
-              <div>
-                <div class="text-xs font-bold text-slate-800">فرع المنيا 1 (كود 12)</div>
-                <div class="text-[11px] text-slate-500">بيانات فرع المنيا 1 فقط</div>
-              </div>
-              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">minya1</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -305,7 +241,7 @@
                 بيانات للعرض فقط - غير قابلة للتعديل (مرتبطة بصلاحية فرعك)
               </p>
               <p class="text-xs text-slate-500">
-                جميع الحقول الأساسية (كود العميل، التمويل، القسط، الجوال، ISCORE) محمية ضد التعديل. يمكنك فقط إضافة وتحديث <span class="font-bold text-emerald-700">خانة الملاحظات وحالة المتابعة</span>.
+                جميع الحقول الأساسية محمية ضد التعديل. يمكنك فقط إدخال وتحديث <span class="font-bold text-emerald-700">نتيجة الاتصال، موقف العميل من التجديد، أسباب الرفض، والملاحظات</span> في نهاية الجدول.
               </p>
             </div>
           </div>
@@ -345,7 +281,7 @@
 
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
             <div>
-              <p class="text-xs font-semibold text-slate-500">عملاء تمت إضافة ملاحظة لهم</p>
+              <p class="text-xs font-semibold text-slate-500">عملاء تمت متابعتهم</p>
               <h3 id="kpi-noted-clients" class="text-2xl font-extrabold text-sky-700 mt-1">0</h3>
               <p id="kpi-noted-percent" class="text-[11px] text-sky-600 font-semibold mt-0.5">نسبة الإنجاز: 0%</p>
             </div>
@@ -358,7 +294,7 @@
             <div>
               <p class="text-xs font-semibold text-slate-500">عملاء بانتظار المتابعة</p>
               <h3 id="kpi-pending-clients" class="text-2xl font-extrabold text-amber-600 mt-1">0</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">بدون ملاحظات مسجلة حتى الآن</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">بدون بيانات متابعة مسجلة</p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
               <i class="fa-solid fa-clock-rotate-left"></i>
@@ -370,25 +306,25 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <!-- Search Input -->
-            <div class="lg:col-span-4 relative">
+            <div class="lg:col-span-3 relative">
               <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
                 <i class="fa-solid fa-magnifying-glass"></i>
               </span>
               <input type="text" id="filter-search" oninput="applyFilters()"
-                placeholder="بحث باسم العميل، كود العميل، رقم الطلب، أو الجوال..."
+                placeholder="بحث بالاسم، الكود، الطلب، الجوال..."
                 class="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
             </div>
 
-            <!-- Admin-Only Branch Filter (Hidden completely for branch users) -->
+            <!-- Admin-Only Branch Filter -->
             <div id="admin-branch-filter-wrapper" class="lg:col-span-2 hidden">
               <select id="filter-branch" onchange="applyFilters()"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                <option value="">كل الفروع (جميع الأكواد)</option>
+                <option value="">كل الفروع</option>
               </select>
             </div>
 
             <!-- Credit Officer Filter -->
-            <div id="officer-filter-wrapper" class="lg:col-span-3">
+            <div id="officer-filter-wrapper" class="lg:col-span-2">
               <select id="filter-officer" onchange="applyFilters()"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option value="">كل مسئولي الائتمان</option>
@@ -413,14 +349,27 @@
             <div class="lg:col-span-2">
               <select id="filter-note-status" onchange="applyFilters()"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                <option value="">كل حالات الملاحظات</option>
-                <option value="has_note">تمت إضافة ملاحظة</option>
-                <option value="no_note">بدون ملاحظة</option>
+                <option value="">كل حالات المتابعة</option>
+                <option value="has_note">تمت المتابعة</option>
+                <option value="no_note">بدون متابعة</option>
                 <option value="تم التواصل - يرغب في التجديد">يرغب في التجديد</option>
                 <option value="تم التواصل - رافض">رافض التجديد</option>
                 <option value="جاري المتابعة">جاري المتابعة</option>
                 <option value="رقم مغلق / لا يرد">رقم مغلق / لا يرد</option>
               </select>
+            </div>
+
+            <!-- Delay Range Filter (From - To) -->
+            <div class="lg:col-span-2 flex items-center gap-1.5">
+              <input type="number" id="filter-delay-min" min="0" oninput="applyFilters()"
+                placeholder="تأخير من"
+                title="الحد الأدنى لأيام التأخير"
+                class="w-1/2 px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none text-center" />
+              <span class="text-slate-400 text-xs font-bold">-</span>
+              <input type="number" id="filter-delay-max" min="0" oninput="applyFilters()"
+                placeholder="إلى"
+                title="الحد الأقصى لأيام التأخير"
+                class="w-1/2 px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none text-center" />
             </div>
 
             <!-- Reset Filters Button -->
@@ -472,11 +421,29 @@
                   <th class="py-3 px-3 font-bold border-l border-slate-700">ISCORE</th>
                   <th class="py-3 px-3 font-bold border-l border-slate-700">مسئول الإئتمان</th>
                   <th class="py-3 px-3 font-bold border-l border-slate-700">الاجراء القانوني</th>
-                  <!-- Editable Column Highlighted -->
-                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 sticky-col-left shadow-[-4px_0_8px_rgba(0,0,0,0.15)] min-w-[270px]">
+                  <!-- Editable Columns at the end (Non-Sticky) -->
+                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 border-l border-emerald-700 min-w-[180px]">
+                    <div class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-phone-volume text-emerald-300"></i>
+                      <span>نتيجة الاتصال</span>
+                    </div>
+                  </th>
+                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 border-l border-emerald-700 min-w-[190px]">
+                    <div class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-arrows-rotate text-emerald-300"></i>
+                      <span>موقف العميل من التجديد</span>
+                    </div>
+                  </th>
+                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 border-l border-emerald-700 min-w-[200px]">
+                    <div class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-xmark text-emerald-300"></i>
+                      <span>أسباب رفض التجديد إن وجد</span>
+                    </div>
+                  </th>
+                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 min-w-[270px]">
                     <div class="flex items-center gap-1.5">
                       <i class="fa-solid fa-pen-to-square text-emerald-300"></i>
-                      <span>الملاحظات وحالة المتابعة (قابل للإدخال)</span>
+                      <span>الملاحظات وحالة المتابعة</span>
                     </div>
                   </th>
                 </tr>
@@ -548,7 +515,7 @@
 
               <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
                 <p class="font-bold"><i class="fa-solid fa-circle-info ml-1"></i> ملاحظة هامة عند التحديث:</p>
-                <p>عند رفع ملف إكسل جديد، يقوم النظام بالاحتفاظ تلقائياً بجميع <strong>الملاحظات</strong> التي أدخلها موظفو الفروع سابقاً ومطابقتها برقم الطلب وكود العميل.</p>
+                <p>عند رفع ملف إكسل جديد، يقوم النظام بالاحتفاظ تلقائياً بجميع <strong>بيانات المتابعة والملاحظات</strong> التي أدخلها موظفو الفروع سابقاً ومطابقتها برقم الطلب وكود العميل.</p>
               </div>
             </div>
 
@@ -606,7 +573,6 @@
                 <select id="user-branch-select" required
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                   <option value="ALL">مدير النظام - جميع الفروع (Admin)</option>
-                  <!-- Populated dynamically with all 145 branches -->
                 </select>
               </div>
 
@@ -646,9 +612,9 @@
     </main>
   </div>
 
-  <!-- ==================== 3. EDIT NOTE MODAL ==================== -->
-  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in">
+  <!-- ==================== 3. EDIT FOLLOW-UP & NOTE MODAL ==================== -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden animate-fade-in my-auto">
       <!-- Modal Header -->
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -656,7 +622,7 @@
             <i class="fa-solid fa-pen-to-square"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold">إضافة / تعديل ملاحظات المتابعة</h3>
+            <h3 class="text-sm font-bold">تسجيل / تعديل بيانات المتابعة والملاحظات</h3>
             <p id="modal-client-subtitle" class="text-[11px] text-slate-300">اسم العميل - كود العميل</p>
           </div>
         </div>
@@ -682,13 +648,13 @@
       </div>
 
       <!-- Editable Form -->
-      <form id="note-form" onsubmit="saveClientNote(event)" class="p-5 space-y-4">
+      <form id="note-form" onsubmit="saveClientNote(event)" class="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto">
         <input type="hidden" id="modal-record-key" />
 
         <div>
-          <label for="modal-followup-status" class="block text-xs font-bold text-slate-700 mb-1.5">حالة المتابعة مع العميل</label>
+          <label for="modal-followup-status" class="block text-xs font-bold text-slate-700 mb-1">حالة المتابعة مع العميل</label>
           <select id="modal-followup-status"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none font-semibold">
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none font-semibold">
             <option value="">-- اختر حالة المتابعة --</option>
             <option value="تم التواصل - يرغب في التجديد">✅ تم التواصل - يرغب في التجديد</option>
             <option value="جاري المتابعة">🔄 جاري المتابعة / طلب مهلة</option>
@@ -699,11 +665,34 @@
           </select>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-call-result" class="block text-xs font-bold text-slate-700 mb-1">نتيجة الاتصال</label>
+            <input type="text" id="modal-call-result"
+              placeholder="مثال: تم الرد / مغلق / لا يرد..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="modal-renewal-stance" class="block text-xs font-bold text-slate-700 mb-1">موقف العميل من التجديد</label>
+            <input type="text" id="modal-renewal-stance"
+              placeholder="مثال: موافق / متردد / رافض..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
         <div>
-          <label for="modal-note-text" class="block text-xs font-bold text-slate-700 mb-1.5">تفاصيل الملاحظة (الخانة الوحيدة القابلة للتعديل)</label>
-          <textarea id="modal-note-text" rows="4" required
-            placeholder="اكتب هنا نتيجة التواصل مع العميل، أسباب الانسحاب، أو موعد الزيارة / التجديد المتوقع..."
-            class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"></textarea>
+          <label for="modal-refusal-reason" class="block text-xs font-bold text-slate-700 mb-1">أسباب رفض التجديد (إن وجد)</label>
+          <input type="text" id="modal-refusal-reason"
+            placeholder="اكتب سبب الرفض في حالة عدم رغبة العميل في التجديد..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <div>
+          <label for="modal-note-text" class="block text-xs font-bold text-slate-700 mb-1">تفاصيل الملاحظة</label>
+          <textarea id="modal-note-text" rows="3"
+            placeholder="اكتب هنا أي تفاصيل إضافية أو موعد الزيارة / التجديد المتوقع..."
+            class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"></textarea>
         </div>
 
         <div id="modal-last-updated-info" class="hidden text-[11px] text-slate-500 bg-slate-100 px-3 py-2 rounded-lg flex items-center gap-1.5">
@@ -719,7 +708,7 @@
           <button type="submit"
             class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
             <i class="fa-solid fa-floppy-disk"></i>
-            <span>حفظ الملاحظة</span>
+            <span>حفظ البيانات</span>
           </button>
         </div>
       </form>
@@ -728,7 +717,7 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // 1. COMPLETE LOOKUP LIST OF ALL 145 BRANCHES FROM THE EXCEL FILE
+    // 1. COMPLETE LOOKUP LIST OF ALL 145 BRANCHES
     const ALL_BRANCHES_MASTER = [
       { code: "1", name: "إمبابة" }, { code: "2", name: "المطرية" }, { code: "3", name: "شبرا مصر" },
       { code: "4", name: "بني سويف 1" }, { code: "5", name: "بنها" }, { code: "6", name: "فيصل" },
@@ -781,9 +770,8 @@
       { code: "145", name: "كوم أمبو" }
     ];
 
-    // 2. PRE-POPULATED REALISTIC DATASET (32 ROWS ACROSS BRANCHES 1, 2, 3, 12)
+    // 2. PRE-POPULATED DATASET
     const INITIAL_SAMPLE_DATA = [
-      // Branch 1: إمبابة
       { branchCode: "1", branchName: "إمبابة", clientCode: "1000000948", clientName: "مني عبدالمطلب حسن داود", requestId: "1001006367", mobile: "01120073546", activity: "تجاري اغذية بقاله", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 7, endDate: "01/11/2026", delay: 0, iscore: "ممتاز", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
       { branchCode: "1", branchName: "إمبابة", clientCode: "1000006073", clientName: "رقيه عطيتو عبدالله قاسم", requestId: "1001007115", mobile: "01143219876", activity: "تجاري ملابس", amount: 12000, installment: 1320, installmentsCount: 12, cycle: 5, endDate: "15/10/2026", delay: 0, iscore: "جيد جدا", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
       { branchCode: "1", branchName: "إمبابة", clientCode: "1000008242", clientName: "امينه عبدالعال موسي عويطي", requestId: "1001006491", mobile: "01098765432", activity: "خدمي خياطة وتفصيل", amount: 15000, installment: 1650, installmentsCount: 12, cycle: 4, endDate: "20/11/2026", delay: 2, iscore: "مرضي", officer: "محمد حسن عبدالرازق", legalAction: "لا يوجد" },
@@ -793,7 +781,6 @@
       { branchCode: "1", branchName: "إمبابة", clientCode: "1000012679", clientName: "نجلاء فتحي محمد عبدالرحمن", requestId: "1001006487", mobile: "01155443322", activity: "تجاري اغذية بقاله", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 8, endDate: "25/10/2026", delay: 0, iscore: "ممتاز", officer: "كريم أشرف محمود", legalAction: "لا يوجد" },
       { branchCode: "1", branchName: "إمبابة", clientCode: "1000013144", clientName: "ايه ايهاب محمد عبدالسلام", requestId: "1001006511", mobile: "01011223344", activity: "انتاجي تصنيع حلويات", amount: 40000, installment: 4390, installmentsCount: 12, cycle: 6, endDate: "30/11/2026", delay: 0, iscore: "ممتاز", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
 
-      // Branch 2: المطرية
       { branchCode: "2", branchName: "المطرية", clientCode: "1000016554", clientName: "ايناس حسين اسماعيل عبدالجليل", requestId: "1002007505", mobile: "01123459871", activity: "تجاري ملابس جاهزة", amount: 35000, installment: 3840, installmentsCount: 12, cycle: 6, endDate: "03/11/2026", delay: 0, iscore: "ممتاز", officer: "سارة محمود إبراهيم", legalAction: "لا يوجد" },
       { branchCode: "2", branchName: "المطرية", clientCode: "1000023373", clientName: "عزه محمد نبيل علي", requestId: "1002007702", mobile: "01099887766", activity: "تجاري عطارة", amount: 15000, installment: 1650, installmentsCount: 12, cycle: 3, endDate: "14/11/2026", delay: 0, iscore: "جيد جدا", officer: "سارة محمود إبراهيم", legalAction: "لا يوجد" },
       { branchCode: "2", branchName: "المطرية", clientCode: "1000027713", clientName: "دينا سعيد احمد", requestId: "1002008081", mobile: "01277665544", activity: "خدمي كوافير حريمي", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "28/11/2026", delay: 1, iscore: "بدون بيانات مسبقة", officer: "أحمد طارق السيد", legalAction: "لا يوجد" },
@@ -803,7 +790,6 @@
       { branchCode: "2", branchName: "المطرية", clientCode: "1000895529", clientName: "مصطفى ابوزيد حسن ابوزيد", requestId: "1002004946", mobile: "01288990011", activity: "خدمي صيانة أجهزة", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 4, endDate: "22/10/2026", delay: 0, iscore: "جيد جدا", officer: "محمود عادل فتحي", legalAction: "لا يوجد" },
       { branchCode: "2", branchName: "المطرية", clientCode: "1001070713", clientName: "مروه صلاح احمد علي", requestId: "1002008278", mobile: "01022334455", activity: "تجاري اكسسوارات", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 1, endDate: "04/12/2026", delay: 0, iscore: "بدون بيانات مسبقة", officer: "أحمد طارق السيد", legalAction: "لا يوجد" },
 
-      // Branch 3: شبرا مصر
       { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000044278", clientName: "منال ابراهيم عبدالحميد السيد", requestId: "1003008319", mobile: "01211223344", activity: "تجاري ملابس", amount: 50000, installment: 5485, installmentsCount: 12, cycle: 9, endDate: "02/11/2026", delay: 0, iscore: "ممتاز", officer: "مينا جرجس حبيب", legalAction: "لا يوجد" },
       { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000045595", clientName: "الهام مقبل محمود", requestId: "1003008364", mobile: "01144556677", activity: "تجاري منظفات", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "11/11/2026", delay: 0, iscore: "مرضي", officer: "مينا جرجس حبيب", legalAction: "لا يوجد" },
       { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000047065", clientName: "فاطمه عبدالمنعم محمد خليل", requestId: "1003008222", mobile: "01033221100", activity: "انتاجي مشغولات يدوية", amount: 40000, installment: 4390, installmentsCount: 12, cycle: 7, endDate: "29/10/2026", delay: 0, iscore: "ممتاز", officer: "هدى سامي عبدالنور", legalAction: "لا يوجد" },
@@ -813,7 +799,6 @@
       { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000664407", clientName: "اسراء خالد محمد عزيز", requestId: "1003008302", mobile: "01166778899", activity: "تجاري مستلزمات طبية", amount: 35000, installment: 3840, installmentsCount: 12, cycle: 4, endDate: "13/11/2026", delay: 0, iscore: "جيد جدا", officer: "عمرو نبيل فؤاد", legalAction: "لا يوجد" },
       { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000706747", clientName: "قوت القلوب احمد سعيد عبدالكريم", requestId: "1003008401", mobile: "01299887766", activity: "تجاري دواجن وطيور", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 3, endDate: "17/11/2026", delay: 0, iscore: "مرضي", officer: "عمرو نبيل فؤاد", legalAction: "لا يوجد" },
 
-      // Branch 12: المنيا 1
       { branchCode: "12", branchName: "المنيا 1", clientCode: "1000175354", clientName: "حياة علاء شحاته محمود", requestId: "1012004745", mobile: "01044332211", activity: "تجاري بقالة", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 5, endDate: "08/11/2026", delay: 0, iscore: "ممتاز", officer: "مصطفى كامل عبدالرحيم", legalAction: "لا يوجد" },
       { branchCode: "12", branchName: "المنيا 1", clientCode: "1000178112", clientName: "انشراح قطب عيد عبدالله", requestId: "1012004859", mobile: "01122110099", activity: "انتاجي تربية مواشي", amount: 25000, installment: 2745, installmentsCount: 12, cycle: 6, endDate: "15/11/2026", delay: 0, iscore: "جيد جدا", officer: "مصطفى كامل عبدالرحيم", legalAction: "لا يوجد" },
       { branchCode: "12", branchName: "المنيا 1", clientCode: "1000179448", clientName: "زينب كحيل محمد همام", requestId: "1012004806", mobile: "01233445566", activity: "تجاري ملابس", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 4, endDate: "10/11/2026", delay: 2, iscore: "مرضي", officer: "إيمان صلاح الدين", legalAction: "لا يوجد" },
@@ -824,7 +809,7 @@
       { branchCode: "12", branchName: "المنيا 1", clientCode: "1000868887", clientName: "على حسن شحاته محمود", requestId: "1012005021", mobile: "01244556677", activity: "خدمي ورشة حدادة", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "23/11/2026", delay: 6, iscore: "مخاطر مرتفعة", officer: "حسام الدين علي", legalAction: "إنذار" }
     ];
 
-    // 3. DEFAULT USERS WITH STRICT BRANCH BINDING
+    // 3. DEFAULT USERS
     const DEFAULT_USERS = [
       { username: "admin", password: "1234", fullName: "مدير العمليات المركزي", role: "admin", branchCode: "ALL", branchName: "جميع الفروع" },
       { username: "imbaba", password: "1234", fullName: "مشرف متابعة فرع إمبابة", role: "branch_user", branchCode: "1", branchName: "إمبابة" },
@@ -844,7 +829,7 @@
     // Global State
     let appUsers = [];
     let allClientRecords = [];
-    let savedNotesMap = {}; // Key: `${requestId}_${clientCode}` -> { status, note, updatedBy, updatedAt }
+    let savedNotesMap = {};
     let currentUser = null;
     let filteredRecords = [];
     let currentPage = 1;
@@ -870,16 +855,21 @@
         if (storedNotes) {
           savedNotesMap = JSON.parse(storedNotes);
         } else {
-          // Seed 2 sample notes so the user sees how notes look immediately
           savedNotesMap = {
             "1001006367_1000000948": {
               status: "تم التواصل - يرغب في التجديد",
+              callResult: "تم الرد",
+              renewalStance: "ترغب في التجديد",
+              refusalReason: "",
               note: "تم التواصل هاتفياً مع العميلة وأبدت رغبتها في تجديد التمويل بقيمة 35,000 جنيه بداية الأسبوع القادم.",
               updatedBy: "مشرف متابعة فرع إمبابة",
               updatedAt: "30/12/2026 - 11:20 ص"
             },
             "1002007505_1000016554": {
               status: "جاري المتابعة",
+              callResult: "تم الرد",
+              renewalStance: "طلبت مهلة يومين",
+              refusalReason: "",
               note: "العميلة طلبت مهلة يومين لحين استلام بضاعة المحل الجديدة وتحديد موعد الزيارة.",
               updatedBy: "مشرف متابعة فرع المطرية",
               updatedAt: "30/12/2026 - 01:45 م"
@@ -898,6 +888,13 @@
       return `${rec.requestId || ""}_${rec.clientCode || ""}`;
     }
 
+    function hasFollowUpData(noteObj) {
+      return Boolean(
+        noteObj &&
+        (noteObj.note || noteObj.status || noteObj.callResult || noteObj.renewalStance || noteObj.refusalReason)
+      );
+    }
+
     // ==================== AUTHENTICATION ====================
     document.getElementById("login-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -905,12 +902,6 @@
       const passwordInput = document.getElementById("login-password").value.trim();
       attemptLogin(usernameInput, passwordInput);
     });
-
-    function quickLogin(username, password) {
-      document.getElementById("login-username").value = username;
-      document.getElementById("login-password").value = password;
-      attemptLogin(username, password);
-    }
 
     function attemptLogin(username, password) {
       const errorBox = document.getElementById("login-error");
@@ -933,7 +924,6 @@
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
-          // Re-verify user still exists in appUsers
           const validUser = appUsers.find(u => u.username === parsed.username);
           if (validUser) {
             currentUser = validUser;
@@ -960,7 +950,6 @@
       document.getElementById("app-view").classList.remove("hidden");
       document.getElementById("app-view").classList.add("flex");
 
-      // Set Header Info
       document.getElementById("header-user-name").textContent = currentUser.fullName;
 
       const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
@@ -974,7 +963,7 @@
         document.getElementById("scope-banner-title").textContent = "وضع الإدارة الشامل - عرض جميع الفروع وإدارة المستخدمين";
         adminTabs.classList.remove("hidden");
         adminBranchFilterWrapper.classList.remove("hidden");
-        officerFilterWrapper.classList.remove("lg:col-span-3");
+        officerFilterWrapper.classList.remove("lg:col-span-2");
         officerFilterWrapper.classList.add("lg:col-span-2");
         renderUsersTable();
       } else {
@@ -983,8 +972,6 @@
         document.getElementById("scope-banner-title").textContent = `بيانات فرع (${currentUser.branchName} - كود ${currentUser.branchCode}) فقط — للعرض فقط وغير قابلة للتعديل`;
         adminTabs.classList.add("hidden");
         adminBranchFilterWrapper.classList.add("hidden");
-        officerFilterWrapper.classList.remove("lg:col-span-2");
-        officerFilterWrapper.classList.add("lg:col-span-3");
       }
 
       switchTab("clients");
@@ -1015,19 +1002,17 @@
       }
     }
 
-    // ==================== CORE DATA ACCESS (STRICTLY SCOPED BY USER BRANCH) ====================
+    // ==================== CORE DATA ACCESS ====================
     function getAuthorizedRecords() {
       if (!currentUser) return [];
       if (currentUser.role === "admin" || currentUser.branchCode === "ALL") {
         return allClientRecords;
       }
-      // Strictly filter by the user's assigned branchCode
       const allowedCode = String(currentUser.branchCode).trim();
       return allClientRecords.filter(r => String(r.branchCode).trim() === allowedCode);
     }
 
     function populateBranchDropdowns() {
-      // Merge master 145 branches with any dynamically imported branches from Excel
       const branchMap = new Map();
       ALL_BRANCHES_MASTER.forEach(b => branchMap.set(String(b.code).trim(), b.name));
       allClientRecords.forEach(r => {
@@ -1040,7 +1025,6 @@
         .map(([code, name]) => ({ code, name }))
         .sort((a, b) => Number(a.code) - Number(b.code));
 
-      // 1. Admin User Creation Dropdown
       const userBranchSelect = document.getElementById("user-branch-select");
       userBranchSelect.innerHTML = `<option value="ALL">مدير النظام - جميع الفروع (Admin)</option>`;
       sortedBranches.forEach(b => {
@@ -1050,7 +1034,6 @@
         userBranchSelect.appendChild(opt);
       });
 
-      // 2. Admin Filter Dropdown (Only shows branches present in current dataset)
       const activeBranchCodes = new Set(allClientRecords.map(r => String(r.branchCode).trim()));
       const filterBranchSelect = document.getElementById("filter-branch");
       filterBranchSelect.innerHTML = `<option value="">كل الفروع (${activeBranchCodes.size} فرع)</option>`;
@@ -1087,19 +1070,24 @@
       const iscoreFilter = document.getElementById("filter-iscore").value;
       const noteStatusFilter = document.getElementById("filter-note-status").value;
 
+      const delayMinRaw = document.getElementById("filter-delay-min").value.trim();
+      const delayMaxRaw = document.getElementById("filter-delay-max").value.trim();
+      const delayMin = delayMinRaw !== "" ? Number(delayMinRaw) : null;
+      const delayMax = delayMaxRaw !== "" ? Number(delayMaxRaw) : null;
+
       filteredRecords = authorized.filter(rec => {
-        // Branch filter (admin only)
         if (branchFilter && String(rec.branchCode).trim() !== branchFilter) return false;
-
-        // Officer filter
         if (officerFilter && rec.officer !== officerFilter) return false;
-
-        // ISCORE filter
         if (iscoreFilter && String(rec.iscore).trim() !== iscoreFilter) return false;
 
-        // Note status filter
+        // Delay Range Filter (From - To)
+        const recDelay = Number(rec.delay) || 0;
+        if (delayMin !== null && recDelay < delayMin) return false;
+        if (delayMax !== null && recDelay > delayMax) return false;
+
+        // Note Status Filter
         const noteObj = savedNotesMap[getRecordKey(rec)];
-        const hasNote = Boolean(noteObj && (noteObj.note || noteObj.status));
+        const hasNote = hasFollowUpData(noteObj);
         if (noteStatusFilter === "has_note" && !hasNote) return false;
         if (noteStatusFilter === "no_note" && hasNote) return false;
         if (noteStatusFilter && noteStatusFilter !== "has_note" && noteStatusFilter !== "no_note") {
@@ -1126,6 +1114,8 @@
       document.getElementById("filter-officer").value = "";
       document.getElementById("filter-iscore").value = "";
       document.getElementById("filter-note-status").value = "";
+      document.getElementById("filter-delay-min").value = "";
+      document.getElementById("filter-delay-max").value = "";
       applyFilters();
     }
 
@@ -1135,8 +1125,7 @@
       let notedCount = 0;
 
       records.forEach(r => {
-        const n = savedNotesMap[getRecordKey(r)];
-        if (n && (n.note || n.status)) notedCount++;
+        if (hasFollowUpData(savedNotesMap[getRecordKey(r)])) notedCount++;
       });
 
       const pendingCount = totalClients - notedCount;
@@ -1209,6 +1198,7 @@
       const rowsHtml = pageSlice.map((rec, idx) => {
         const key = getRecordKey(rec);
         const noteData = savedNotesMap[key];
+        const hasData = hasFollowUpData(noteData);
         const formattedPhone = formatMobileNumber(rec.mobile);
         const waPhone = formattedPhone.startsWith("0") ? `2${formattedPhone}` : formattedPhone;
         const delayVal = Number(rec.delay) || 0;
@@ -1216,10 +1206,22 @@
           ? `<span class="px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700">${delayVal} يوم</span>`
           : `<span class="text-slate-400 font-semibold">0</span>`;
 
-        const noteCellContent = noteData && (noteData.note || noteData.status)
+        const callResultCell = noteData?.callResult
+          ? `<div class="whitespace-normal max-w-[170px] font-semibold text-slate-800">${escapeHtml(noteData.callResult)}</div>`
+          : `<button type="button" onclick="openNoteModal('${key}')" class="text-emerald-700/80 hover:text-emerald-900 text-[11px] font-bold">+ إدخال</button>`;
+
+        const renewalStanceCell = noteData?.renewalStance
+          ? `<div class="whitespace-normal max-w-[180px] font-semibold text-slate-800">${escapeHtml(noteData.renewalStance)}</div>`
+          : `<button type="button" onclick="openNoteModal('${key}')" class="text-emerald-700/80 hover:text-emerald-900 text-[11px] font-bold">+ إدخال</button>`;
+
+        const refusalReasonCell = noteData?.refusalReason
+          ? `<div class="whitespace-normal max-w-[190px] text-rose-700 font-medium">${escapeHtml(noteData.refusalReason)}</div>`
+          : `<button type="button" onclick="openNoteModal('${key}')" class="text-slate-400 hover:text-emerald-800 text-[11px]">-</button>`;
+
+        const noteCellContent = hasData
           ? `<div class="whitespace-normal max-w-[260px]">
               ${getStatusTagBadge(noteData.status)}
-              <p class="text-xs text-slate-800 font-medium leading-snug line-clamp-2" title="${escapeHtml(noteData.note)}">${escapeHtml(noteData.note)}</p>
+              <p class="text-xs text-slate-800 font-medium leading-snug line-clamp-2" title="${escapeHtml(noteData.note || '')}">${escapeHtml(noteData.note || "بدون نص ملاحظة")}</p>
               <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-100 text-[10px] text-slate-400">
                 <span><i class="fa-solid fa-user-pen ml-0.5"></i> ${escapeHtml(noteData.updatedBy || "")}</span>
                 <button type="button" onclick="openNoteModal('${key}')" class="text-emerald-700 hover:text-emerald-900 font-bold underline">تعديل</button>
@@ -1228,7 +1230,7 @@
           : `<button type="button" onclick="openNoteModal('${key}')"
               class="w-full py-1.5 px-3 rounded-lg border border-dashed border-emerald-400 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-plus"></i>
-              <span>إضافة ملاحظة متابعة</span>
+              <span>إضافة متابعة وملاحظة</span>
             </button>`;
 
         return `
@@ -1262,8 +1264,17 @@
             <td class="py-2.5 px-3 border-l border-slate-100">${getIscoreBadge(rec.iscore)}</td>
             <td class="py-2.5 px-3 text-slate-700 font-medium border-l border-slate-100">${escapeHtml(rec.officer || "-")}</td>
             <td class="py-2.5 px-3 text-slate-600 border-l border-slate-100">${escapeHtml(rec.legalAction || "لا يوجد")}</td>
-            <!-- Editable Notes Column -->
-            <td class="py-2.5 px-3 bg-emerald-50/30 sticky-col-left shadow-[-4px_0_8px_rgba(0,0,0,0.04)] border-r border-emerald-100 select-text">
+            <!-- Editable Columns (Fixed at End, Non-Sticky) -->
+            <td class="py-2.5 px-3 bg-emerald-50/30 border-l border-emerald-100 select-text cursor-pointer" onclick="openNoteModal('${key}')">
+              ${callResultCell}
+            </td>
+            <td class="py-2.5 px-3 bg-emerald-50/30 border-l border-emerald-100 select-text cursor-pointer" onclick="openNoteModal('${key}')">
+              ${renewalStanceCell}
+            </td>
+            <td class="py-2.5 px-3 bg-emerald-50/30 border-l border-emerald-100 select-text cursor-pointer" onclick="openNoteModal('${key}')">
+              ${refusalReasonCell}
+            </td>
+            <td class="py-2.5 px-3 bg-emerald-50/30 border-r border-emerald-100 select-text">
               ${noteCellContent}
             </td>
           </tr>
@@ -1272,7 +1283,6 @@
 
       tbody.innerHTML = rowsHtml;
 
-      // Update Pagination UI
       document.getElementById("pagination-info").textContent = `عرض ${(startIdx + 1).toLocaleString("ar-EG")} - ${endIdx.toLocaleString("ar-EG")} من أصل ${total.toLocaleString("ar-EG")} عميل`;
       document.getElementById("page-indicator").textContent = `صفحة ${currentPage} من ${totalPages}`;
       document.getElementById("btn-first-page").disabled = currentPage <= 1;
@@ -1306,7 +1316,7 @@
       renderTable();
     }
 
-    // ==================== NOTES MODAL (ONLY EDITABLE FIELD) ====================
+    // ==================== NOTES & FOLLOW-UP MODAL ====================
     function openNoteModal(recordKey) {
       const rec = getAuthorizedRecords().find(r => getRecordKey(r) === recordKey);
       if (!rec) {
@@ -1322,6 +1332,9 @@
 
       const existing = savedNotesMap[recordKey];
       document.getElementById("modal-followup-status").value = existing?.status || "";
+      document.getElementById("modal-call-result").value = existing?.callResult || "";
+      document.getElementById("modal-renewal-stance").value = existing?.renewalStance || "";
+      document.getElementById("modal-refusal-reason").value = existing?.refusalReason || "";
       document.getElementById("modal-note-text").value = existing?.note || "";
 
       const infoBox = document.getElementById("modal-last-updated-info");
@@ -1335,7 +1348,7 @@
       const modal = document.getElementById("note-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      document.getElementById("modal-note-text").focus();
+      document.getElementById("modal-call-result").focus();
     }
 
     function closeNoteModal() {
@@ -1348,6 +1361,9 @@
       e.preventDefault();
       const key = document.getElementById("modal-record-key").value;
       const status = document.getElementById("modal-followup-status").value.trim();
+      const callResult = document.getElementById("modal-call-result").value.trim();
+      const renewalStance = document.getElementById("modal-renewal-stance").value.trim();
+      const refusalReason = document.getElementById("modal-refusal-reason").value.trim();
       const note = document.getElementById("modal-note-text").value.trim();
 
       const now = new Date();
@@ -1355,6 +1371,9 @@
 
       savedNotesMap[key] = {
         status,
+        callResult,
+        renewalStance,
+        refusalReason,
         note,
         updatedBy: currentUser.fullName,
         updatedAt: timestamp
@@ -1364,10 +1383,10 @@
       closeNoteModal();
       updateKPIs(filteredRecords);
       renderTable();
-      showToast("تم حفظ ملاحظة المتابعة بنجاح.", "success");
+      showToast("تم حفظ بيانات المتابعة والملاحظة بنجاح.", "success");
     }
 
-    // ==================== EXCEL IMPORT & EXPORT (SHEETJS) ====================
+    // ==================== EXCEL IMPORT & EXPORT ====================
     function handleExcelUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1378,7 +1397,6 @@
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: "array" });
 
-          // Prefer sheet named 'تفاصيل العملاء المنسحبين -  (2)' or containing 'تفاصيل', fallback to first sheet
           let targetSheetName = workbook.SheetNames.find(name => name.includes("تفاصيل العملاء المنسحبين")) || workbook.SheetNames[0];
           const worksheet = workbook.Sheets[targetSheetName];
           const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
@@ -1390,7 +1408,6 @@
 
           const parsedRecords = rawRows
             .map(row => {
-              // Normalize keys by trimming whitespace
               const norm = {};
               Object.keys(row).forEach(k => {
                 norm[k.trim()] = row[k];
@@ -1404,7 +1421,6 @@
 
               if (!clientName && !clientCode && !requestId) return null;
 
-              // Format Excel serial date if needed
               let endDateVal = norm["تاريخ الانتهاء"];
               if (typeof endDateVal === "number" && endDateVal > 20000) {
                 const jsDate = new Date(Math.round((endDateVal - 25569) * 86400 * 1000));
@@ -1432,13 +1448,19 @@
                 legalAction: String(norm["الاجراء القانوني"] ?? "لا يوجد").trim()
               };
 
-              // If the uploaded Excel already had a "الملاحظات" column, import it if no newer local note exists
               const importedNote = String(norm["الملاحظات"] ?? "").trim();
               const importedStatus = String(norm["حالة المتابعة"] ?? "").trim();
+              const importedCallResult = String(norm["نتيجة الاتصال"] ?? "").trim();
+              const importedRenewalStance = String(norm["موقف العميل من التجديد"] ?? "").trim();
+              const importedRefusalReason = String(norm["أسباب رفض التجديد إن وجد"] ?? norm["اسباب رفض التجديد ان وجد"] ?? "").trim();
               const key = getRecordKey(rec);
-              if ((importedNote || importedStatus) && !savedNotesMap[key]) {
+
+              if ((importedNote || importedStatus || importedCallResult || importedRenewalStance || importedRefusalReason) && !savedNotesMap[key]) {
                 savedNotesMap[key] = {
                   status: importedStatus,
+                  callResult: importedCallResult,
+                  renewalStance: importedRenewalStance,
+                  refusalReason: importedRefusalReason,
                   note: importedNote,
                   updatedBy: "مستورد من Excel",
                   updatedAt: new Date().toLocaleDateString("ar-EG")
@@ -1497,6 +1519,9 @@
           "ISCORE": rec.iscore,
           "مسئول الإئتمان": rec.officer,
           "الاجراء القانوني": rec.legalAction,
+          "نتيجة الاتصال": noteObj.callResult || "",
+          "موقف العميل من التجديد": noteObj.renewalStance || "",
+          "أسباب رفض التجديد إن وجد": noteObj.refusalReason || "",
           "حالة المتابعة": noteObj.status || "",
           "الملاحظات": noteObj.note || "",
           "تم التحديث بواسطة": noteObj.updatedBy || "",
@@ -1566,7 +1591,6 @@
 
       if (!fullName || !username || !password) return;
 
-      // Check duplicate username
       const exists = appUsers.find(u => u.username.toLowerCase() === username && u.username.toLowerCase() !== originalUsername.toLowerCase());
       if (exists) {
         showToast("اسم المستخدم مسجل بالفعل لموظف آخر.", "error");
