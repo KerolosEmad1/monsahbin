@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام متابعة العملاء المنسحبين - إدارة العمليات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) Library for Excel Import & Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#080d1a',
+            },
+            emerald: {
+              550: '#0d9488',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for wide data table */
+    .table-container::-webkit-scrollbar {
+      height: 10px;
+      width: 8px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    .sticky-col-right {
+      position: sticky;
+      right: 0;
+      z-index: 10;
+    }
+    .sticky-col-left {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-fade-in">
+      
+      <!-- Brand / Info Side -->
+      <div class="lg:col-span-5 bg-gradient-to-b from-slate-900 to-slate-800 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-emerald-500/10 blur-2xl"></div>
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-teal-400/10 blur-2xl"></div>
+        
+        <div>
+          <div class="inline-flex items-center gap-2.5 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-3.5 py-1.5 rounded-full text-xs font-bold mb-6">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>بوابة العمليات والمتابعة الميدانية</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug mb-3">
+            نظام متابعة العملاء المنسحبين
+          </h1>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            منصة مركزية مؤمّنة لعرض بيانات العملاء المنسحبين حسب صلاحية كل فرع، مع حماية كاملة للبيانات الأساسية وإتاحة تسجيل ملاحظات المتابعة الميدانية وتصدير التقارير.
+          </p>
+        </div>
+
+        <div class="mt-8 space-y-3 text-xs text-slate-300 border-t border-slate-700/80 pt-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-building-lock"></i>
+            </span>
+            <span>عزل تام للبيانات: كل مستخدم يرى فرعه فقط.</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+            <span>بيانات التمويل والعميل للقراءة فقط وغير قابلة للتعديل.</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </span>
+            <span>إدخال الملاحظات وحالة المتابعة وتصديرها لملف Excel.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form & Quick Demo Accounts -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-800">تسجيل الدخول للنظام</h2>
+          <p class="text-sm text-slate-500 mt-1">أدخل اسم المستخدم وكلمة المرور المرتبطة بفرعك</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-sm font-semibold text-slate-700 mb-1.5">اسم المستخدم</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                <i class="fa-solid fa-user"></i>
+              </span>
+              <input type="text" id="login-username" required autocomplete="username"
+                placeholder="مثال: imbaba أو admin"
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">كلمة المرور</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                <i class="fa-solid fa-key"></i>
+              </span>
+              <input type="password" id="login-password" required autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="login-error-text">اسم المستخدم أو كلمة المرور غير صحيحة.</span>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>دخول إلى النظام</span>
+          </button>
+        </form>
+
+        <!-- Quick Demo Logins -->
+        <div class="mt-7 pt-5 border-t border-slate-200">
+          <p class="text-xs font-bold text-slate-500 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-amber-500"></i>
+            <span>دخول سريع للتجربة (كلمة المرور الافتراضية: 1234):</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="quickLogin('admin', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-slate-800 hover:bg-slate-50 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">مدير العمليات (Admin)</div>
+                <div class="text-[11px] text-emerald-700 font-semibold">جميع الفروع + رفع Excel</div>
+              </div>
+              <span class="text-xs bg-slate-800 text-white px-2 py-1 rounded-lg group-hover:bg-emerald-600 transition">admin</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('imbaba', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع إمبابة (كود 1)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع إمبابة فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">imbaba</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('matariya', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع المطرية (كود 2)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع المطرية فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">matariya</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('shoubra', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع شبرا مصر (كود 3)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع شبرا مصر فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">shoubra</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('minya1', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group sm:col-span-2">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع المنيا 1 (كود 12)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع المنيا 1 فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">minya1</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+  <div id="app-view" class="hidden flex-col min-h-screen">
+    
+    <!-- Top Navbar -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Logo & System Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-inner shrink-0">
+            <i class="fa-solid fa-users-viewfinder text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+              متابعة العملاء المنسحبين - العمليات
+            </h1>
+            <div class="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
+              <span id="header-branch-badge" class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                <i class="fa-solid fa-location-dot text-[10px]"></i>
+                <span id="header-branch-text">فرع إمبابة (1)</span>
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-amber-300/90 text-[11px]">
+                <i class="fa-solid fa-lock text-[10px]"></i>
+                <span>البيانات الأساسية للعرض فقط</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs (Admin Only) & User Profile -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Admin Tabs -->
+          <div id="admin-nav-tabs" class="hidden bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center gap-1">
+            <button type="button" id="tab-btn-clients" onclick="switchTab('clients')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-table-list"></i>
+              <span>بيانات العملاء</span>
+            </button>
+            <button type="button" id="tab-btn-admin" onclick="switchTab('admin')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-user-gear"></i>
+              <span>إدارة المستخدمين ورفع Excel</span>
+            </button>
+          </div>
+
+          <!-- Logged-in User Info -->
+          <div class="flex items-center gap-2.5 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-xl">
+            <div class="text-right hidden md:block">
+              <div id="header-user-name" class="text-xs font-bold text-white">اسم المستخدم</div>
+              <div id="header-user-role" class="text-[10px] text-slate-400">صلاحية فرع</div>
+            </div>
+            <button type="button" onclick="logout()" title="تسجيل الخروج"
+              class="bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+              <span class="hidden sm:inline">خروج</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- ==================== TAB 1: CLIENTS FOLLOW-UP VIEW ==================== -->
+      <section id="section-clients" class="space-y-5 animate-fade-in">
+        
+        <!-- Read-only Security Notice Banner -->
+        <div class="bg-white border-r-4 border-emerald-600 rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-check text-lg"></i>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800" id="scope-banner-title">
+                بيانات للعرض فقط - غير قابلة للتعديل (مرتبطة بصلاحية فرعك)
+              </p>
+              <p class="text-xs text-slate-500">
+                جميع الحقول الأساسية (كود العميل، التمويل، القسط، الجوال، ISCORE) محمية ضد التعديل. يمكنك فقط إضافة وتحديث <span class="font-bold text-emerald-700">خانة الملاحظات وحالة المتابعة</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportToExcel()"
+              class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-file-excel text-emerald-400"></i>
+              <span>تصدير التقرير بالملاحظات (Excel)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">إجمالي العملاء المنسحبين</p>
+              <h3 id="kpi-total-clients" class="text-2xl font-extrabold text-slate-800 mt-1">0</h3>
+              <p id="kpi-branch-sub" class="text-[11px] text-slate-400 mt-0.5">في نطاق الصلاحية</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">إجمالي قيمة التمويل السابقة</p>
+              <h3 id="kpi-total-amount" class="text-2xl font-extrabold text-emerald-700 mt-1">0 ج.م</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">مجموع قيم التمويل المعروضة</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">عملاء تمت إضافة ملاحظة لهم</p>
+              <h3 id="kpi-noted-clients" class="text-2xl font-extrabold text-sky-700 mt-1">0</h3>
+              <p id="kpi-noted-percent" class="text-[11px] text-sky-600 font-semibold mt-0.5">نسبة الإنجاز: 0%</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">عملاء بانتظار المتابعة</p>
+              <h3 id="kpi-pending-clients" class="text-2xl font-extrabold text-amber-600 mt-1">0</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">بدون ملاحظات مسجلة حتى الآن</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters & Search Toolbar -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <!-- Search Input -->
+            <div class="lg:col-span-4 relative">
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+              <input type="text" id="filter-search" oninput="applyFilters()"
+                placeholder="بحث باسم العميل، كود العميل، رقم الطلب، أو الجوال..."
+                class="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+
+            <!-- Admin-Only Branch Filter (Hidden completely for branch users) -->
+            <div id="admin-branch-filter-wrapper" class="lg:col-span-2 hidden">
+              <select id="filter-branch" onchange="applyFilters()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">كل الفروع (جميع الأكواد)</option>
+              </select>
+            </div>
+
+            <!-- Credit Officer Filter -->
+            <div id="officer-filter-wrapper" class="lg:col-span-3">
+              <select id="filter-officer" onchange="applyFilters()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">كل مسئولي الائتمان</option>
+              </select>
+            </div>
+
+            <!-- ISCORE Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-iscore" onchange="applyFilters()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">كل تقييمات ISCORE</option>
+                <option value="ممتاز">ممتاز</option>
+                <option value="جيد جدا">جيد جدا</option>
+                <option value="مرضي">مرضي</option>
+                <option value="غير مرضي">غير مرضي</option>
+                <option value="مخاطر مرتفعة">مخاطر مرتفعة</option>
+                <option value="بدون بيانات مسبقة">بدون بيانات مسبقة</option>
+              </select>
+            </div>
+
+            <!-- Note Status Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-note-status" onchange="applyFilters()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">كل حالات الملاحظات</option>
+                <option value="has_note">تمت إضافة ملاحظة</option>
+                <option value="no_note">بدون ملاحظة</option>
+                <option value="تم التواصل - يرغب في التجديد">يرغب في التجديد</option>
+                <option value="تم التواصل - رافض">رافض التجديد</option>
+                <option value="جاري المتابعة">جاري المتابعة</option>
+                <option value="رقم مغلق / لا يرد">رقم مغلق / لا يرد</option>
+              </select>
+            </div>
+
+            <!-- Reset Filters Button -->
+            <div class="lg:col-span-1 flex items-center">
+              <button type="button" onclick="resetFilters()" title="إعادة ضبط الفلاتر"
+                class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span class="lg:hidden">مسح</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Table Container -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-slate-600 font-semibold">
+              <span>النتائج المعروضة:</span>
+              <span id="filtered-count-badge" class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">0 عميل</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <label for="page-size-select">عدد الصفوف:</label>
+              <select id="page-size-select" onchange="changePageSize()" class="border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-700 font-semibold">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container overflow-x-auto max-h-[65vh]">
+            <table class="w-full text-right border-collapse whitespace-nowrap text-xs">
+              <thead class="bg-slate-800 text-white sticky top-0 z-20">
+                <tr>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700 text-center">#</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">كود الفرع <i class="fa-solid fa-lock text-[9px] text-slate-400 mr-1"></i></th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">التجميع (الفرع)</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">كود العميل</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">اسم العميل</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">رقم الطلب</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">رقم الجوال5</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">النشاط (قطاع العمل)</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">قيمة التمويل</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">القسط</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">الأقساط</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">الدورة</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">تاريخ الانتهاء</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">تاخير</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">ISCORE</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">مسئول الإئتمان</th>
+                  <th class="py-3 px-3 font-bold border-l border-slate-700">الاجراء القانوني</th>
+                  <!-- Editable Column Highlighted -->
+                  <th class="py-3 px-4 font-bold bg-emerald-800 text-emerald-100 sticky-col-left shadow-[-4px_0_8px_rgba(0,0,0,0.15)] min-w-[270px]">
+                    <div class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-pen-to-square text-emerald-300"></i>
+                      <span>الملاحظات وحالة المتابعة (قابل للإدخال)</span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="clients-table-body" class="divide-y divide-slate-200 bg-white">
+                <!-- Rows injected via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-14 px-4 text-center">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">لا توجد بيانات مطابقة للبحث</h3>
+            <p class="text-xs text-slate-500 mt-1">حاول تغيير كلمات البحث أو إعادة ضبط الفلاتر المعروضة.</p>
+          </div>
+
+          <!-- Pagination Controls -->
+          <div id="pagination-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div id="pagination-info" class="text-slate-600 font-semibold">
+              عرض 1 - 25 من أصل 32
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-first-page" onclick="goToPage(1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-bold">الأولى</button>
+              <button type="button" id="btn-prev-page" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-bold">السابق</button>
+              <span id="page-indicator" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold">صفحة 1 من 1</span>
+              <button type="button" id="btn-next-page" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-bold">التالي</button>
+              <button type="button" id="btn-last-page" onclick="goToLastPage()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-bold">الأخيرة</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ADMIN PANEL (USERS & EXCEL) ==================== -->
+      <section id="section-admin" class="hidden space-y-6 animate-fade-in">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Excel Upload & Data Management Card -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-file-import"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-800">استيراد ملف العملاء (Excel)</h2>
+                  <p class="text-xs text-slate-500">رفع ملف "تفاصيل العملاء المنسحبين - عمليات"</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 text-center transition relative">
+                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-emerald-600 mb-2"></i>
+                <p class="text-sm font-bold text-slate-700">اضغط لاختيار ملف الإكسل أو اسحبه هنا</p>
+                <p class="text-xs text-slate-500 mt-1">يدعم صيغ .xlsx و .xls (يقرأ ورقة تفاصيل العملاء المنسحبين تلقائياً)</p>
+              </div>
+
+              <div id="upload-status-box" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs space-y-1">
+                <div class="font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span id="upload-status-title">تم استيراد البيانات بنجاح</span>
+                </div>
+                <p id="upload-status-details" class="text-emerald-700"></p>
+              </div>
+
+              <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                <p class="font-bold"><i class="fa-solid fa-circle-info ml-1"></i> ملاحظة هامة عند التحديث:</p>
+                <p>عند رفع ملف إكسل جديد، يقوم النظام بالاحتفاظ تلقائياً بجميع <strong>الملاحظات</strong> التي أدخلها موظفو الفروع سابقاً ومطابقتها برقم الطلب وكود العميل.</p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 flex flex-wrap gap-2">
+              <button type="button" onclick="exportToExcel()"
+                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i>
+                <span>تصدير التقرير الكامل بالملاحظات</span>
+              </button>
+              <button type="button" onclick="resetDemoData()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition" title="استعادة البيانات الافتراضية">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- User & Branch Access Management Card -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-slate-800 text-white flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-800">ربط المستخدمين بالفروع (الصلاحيات)</h2>
+                  <p class="text-xs text-slate-500">إنشاء حساب لكل موظف وربطه بكود فرع محدد (من بين 145 فرع)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add / Edit User Form -->
+            <form id="user-form" onsubmit="saveUser(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <input type="hidden" id="edit-user-original-username" value="" />
+              
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للموظف</label>
+                <input type="text" id="user-fullname" required placeholder="مثال: أحمد محمود"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم (الدخول)</label>
+                <input type="text" id="user-username" required placeholder="مثال: alex1"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                <input type="text" id="user-password" required placeholder="1234"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">الفرع المربوط به (كود الفرع)</label>
+                <select id="user-branch-select" required
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="ALL">مدير النظام - جميع الفروع (Admin)</option>
+                  <!-- Populated dynamically with all 145 branches -->
+                </select>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-12 flex justify-end gap-2 mt-1">
+                <button type="button" id="cancel-edit-user-btn" onclick="resetUserForm()" class="hidden px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100">
+                  إلغاء التعديل
+                </button>
+                <button type="submit" id="save-user-btn"
+                  class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-2">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>حفظ المستخدم وربطه بالفرع</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Users List Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-80">
+              <table class="w-full text-right text-xs whitespace-nowrap">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-3 font-bold">الاسم الكامل</th>
+                    <th class="py-2.5 px-3 font-bold">اسم المستخدم</th>
+                    <th class="py-2.5 px-3 font-bold">كلمة المرور</th>
+                    <th class="py-2.5 px-3 font-bold">الصلاحية / الفرع المسموح</th>
+                    <th class="py-2.5 px-3 font-bold text-center">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-200 bg-white">
+                  <!-- Users populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3. EDIT NOTE MODAL ==================== -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold">إضافة / تعديل ملاحظات المتابعة</h3>
+            <p id="modal-client-subtitle" class="text-[11px] text-slate-300">اسم العميل - كود العميل</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeNoteModal()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Read-Only Client Summary Strip -->
+      <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 grid grid-cols-3 gap-2 text-xs">
+        <div>
+          <span class="text-slate-400 block text-[10px]">الفرع</span>
+          <span id="modal-branch" class="font-bold text-slate-700">-</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">رقم الطلب</span>
+          <span id="modal-request-id" class="font-bold text-slate-700">-</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[10px]">قيمة التمويل / الجوال</span>
+          <span id="modal-amount-phone" class="font-bold text-emerald-700">-</span>
+        </div>
+      </div>
+
+      <!-- Editable Form -->
+      <form id="note-form" onsubmit="saveClientNote(event)" class="p-5 space-y-4">
+        <input type="hidden" id="modal-record-key" />
+
+        <div>
+          <label for="modal-followup-status" class="block text-xs font-bold text-slate-700 mb-1.5">حالة المتابعة مع العميل</label>
+          <select id="modal-followup-status"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none font-semibold">
+            <option value="">-- اختر حالة المتابعة --</option>
+            <option value="تم التواصل - يرغب في التجديد">✅ تم التواصل - يرغب في التجديد</option>
+            <option value="جاري المتابعة">🔄 جاري المتابعة / طلب مهلة</option>
+            <option value="تم التواصل - رافض">❌ تم التواصل - رافض التجديد حالياً</option>
+            <option value="رقم مغلق / لا يرد">📵 رقم مغلق / لا يرد</option>
+            <option value="تغيير نشاط / ظروف خاصة">📋 تغيير نشاط / ظروف خاصة</option>
+            <option value="أخرى">📝 أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="modal-note-text" class="block text-xs font-bold text-slate-700 mb-1.5">تفاصيل الملاحظة (الخانة الوحيدة القابلة للتعديل)</label>
+          <textarea id="modal-note-text" rows="4" required
+            placeholder="اكتب هنا نتيجة التواصل مع العميل، أسباب الانسحاب، أو موعد الزيارة / التجديد المتوقع..."
+            class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none leading-relaxed"></textarea>
+        </div>
+
+        <div id="modal-last-updated-info" class="hidden text-[11px] text-slate-500 bg-slate-100 px-3 py-2 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-clock text-slate-400"></i>
+          <span id="modal-last-updated-text"></span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeNoteModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+            إلغاء
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>حفظ الملاحظة</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // 1. COMPLETE LOOKUP LIST OF ALL 145 BRANCHES FROM THE EXCEL FILE
+    const ALL_BRANCHES_MASTER = [
+      { code: "1", name: "إمبابة" }, { code: "2", name: "المطرية" }, { code: "3", name: "شبرا مصر" },
+      { code: "4", name: "بني سويف 1" }, { code: "5", name: "بنها" }, { code: "6", name: "فيصل" },
+      { code: "7", name: "الفيوم 1" }, { code: "8", name: "الزقازيق" }, { code: "9", name: "شبرا الخيمة" },
+      { code: "10", name: "طنطا" }, { code: "11", name: "المنصورة" }, { code: "12", name: "المنيا 1" },
+      { code: "13", name: "أسيوط 1" }, { code: "14", name: "سوهاج 1" }, { code: "15", name: "قنا" },
+      { code: "16", name: "الأقصر" }, { code: "17", name: "أسوان" }, { code: "18", name: "الإسكندرية 1 (محرم بك)" },
+      { code: "19", name: "الإسكندرية 2 (المنتزه)" }, { code: "20", name: "دمنهور" }, { code: "21", name: "كفر الشيخ" },
+      { code: "22", name: "دمياط" }, { code: "23", name: "بورسعيد" }, { code: "24", name: "الإسماعيلية" },
+      { code: "25", name: "السويس" }, { code: "26", name: "حلوان" }, { code: "27", name: "المرج" },
+      { code: "28", name: "دار السلام" }, { code: "29", name: "عين شمس" }, { code: "30", name: "الوراق" },
+      { code: "31", name: "بولاق الدكرور" }, { code: "32", name: "البدرشين" }, { code: "33", name: "العياط" },
+      { code: "34", name: "الصف" }, { code: "35", name: "أوسيم" }, { code: "36", name: "منشأة القناطر" },
+      { code: "37", name: "قليوب" }, { code: "38", name: "الخانكة" }, { code: "39", name: "شبين القناطر" },
+      { code: "40", name: "طوخ" }, { code: "41", name: "كفر شكر" }, { code: "42", name: "منوف" },
+      { code: "43", name: "شبين الكوم" }, { code: "44", name: "أشمون" }, { code: "45", name: "الباجور" },
+      { code: "46", name: "قويسنا" }, { code: "47", name: "تلا" }, { code: "48", name: "السادات" },
+      { code: "49", name: "المحلة الكبرى 1" }, { code: "50", name: "المحلة الكبرى 2" }, { code: "51", name: "كفر الزيات" },
+      { code: "52", name: "زفتى" }, { code: "53", name: "السنطة" }, { code: "54", name: "بسيون" },
+      { code: "55", name: "سمنود" }, { code: "56", name: "قطور" }, { code: "57", name: "بلبيس" },
+      { code: "58", name: "منيا القمح" }, { code: "59", name: "فاقوس" }, { code: "60", name: "أبو كبير" },
+      { code: "61", name: "ههيا" }, { code: "62", name: "ديرب نجم" }, { code: "63", name: "الحسينية" },
+      { code: "64", name: "كفر صقر" }, { code: "65", name: "أبو حماد" }, { code: "66", name: "العاشر من رمضان" },
+      { code: "67", name: "ميت غمر" }, { code: "68", name: "السنبلاوين" }, { code: "69", name: "بلقاس" },
+      { code: "70", name: "شربين" }, { code: "71", name: "دكرنس" }, { code: "72", name: "المنزلة" },
+      { code: "73", name: "أجا" }, { code: "74", name: "طلخا" }, { code: "75", name: "فارسكور" },
+      { code: "76", name: "الزرقا" }, { code: "77", name: "كفر سعد" }, { code: "78", name: "دسوق" },
+      { code: "79", name: "فوه" }, { code: "80", name: "بيلا" }, { code: "81", name: "الحامول" },
+      { code: "82", name: "سيدي سالم" }, { code: "83", name: "قلين" }, { code: "84", name: "مطوبس" },
+      { code: "85", name: "كفر الدوار" }, { code: "86", name: "إيتاي البارود" }, { code: "87", name: "كوم حمادة" },
+      { code: "88", name: "أبو حمص" }, { code: "89", name: "الدلنجات" }, { code: "90", name: "رشيد" },
+      { code: "91", name: "حوش عيسى" }, { code: "92", name: "العامرية" }, { code: "93", name: "برج العرب" },
+      { code: "94", name: "العجمي" }, { code: "95", name: "الواسطى" }, { code: "96", name: "ناصر" },
+      { code: "97", name: "إهناسيا" }, { code: "98", name: "ببا" }, { code: "99", name: "سمسطا" },
+      { code: "100", name: "الفشن" }, { code: "101", name: "سنورس" }, { code: "102", name: "طامية" },
+      { code: "103", name: "إطسا" }, { code: "104", name: "أبشواي" }, { code: "105", name: "يوسف الصديق" },
+      { code: "106", name: "العدوة" }, { code: "107", name: "مغاغة" }, { code: "108", name: "بني مزار" },
+      { code: "109", name: "مطاي" }, { code: "110", name: "سمالوط" }, { code: "111", name: "أبو قرقاص" },
+      { code: "112", name: "ملوي" }, { code: "113", name: "دير مواس" }, { code: "114", name: "المنيا 2" },
+      { code: "115", name: "ديروط" }, { code: "116", name: "القوصية" }, { code: "117", name: "منفلوط" },
+      { code: "118", name: "أبنوب" }, { code: "119", name: "الفتح" }, { code: "120", name: "أبو تيج" },
+      { code: "121", name: "صدفا" }, { code: "122", name: "الغنايم" }, { code: "123", name: "ساحل سليم" },
+      { code: "124", name: "البداري" }, { code: "125", name: "أسيوط 2" }, { code: "126", name: "طما" },
+      { code: "127", name: "طهطا" }, { code: "128", name: "جهينة" }, { code: "129", name: "المراغة" },
+      { code: "130", name: "أخميم" }, { code: "131", name: "ساقلتة" }, { code: "132", name: "المنشأة" },
+      { code: "133", name: "جرجا" }, { code: "134", name: "البلينا" }, { code: "135", name: "دار السلام سوهاج" },
+      { code: "136", name: "سوهاج 2" }, { code: "137", name: "أبو تشت" }, { code: "138", name: "فرشوط" },
+      { code: "139", name: "نجع حمادي" }, { code: "140", name: "دشنا" }, { code: "141", name: "قوص" },
+      { code: "142", name: "إسنا" }, { code: "143", name: "أرمنت" }, { code: "144", name: "إدفو" },
+      { code: "145", name: "كوم أمبو" }
+    ];
+
+    // 2. PRE-POPULATED REALISTIC DATASET (32 ROWS ACROSS BRANCHES 1, 2, 3, 12)
+    const INITIAL_SAMPLE_DATA = [
+      // Branch 1: إمبابة
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000000948", clientName: "مني عبدالمطلب حسن داود", requestId: "1001006367", mobile: "01120073546", activity: "تجاري اغذية بقاله", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 7, endDate: "01/11/2026", delay: 0, iscore: "ممتاز", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000006073", clientName: "رقيه عطيتو عبدالله قاسم", requestId: "1001007115", mobile: "01143219876", activity: "تجاري ملابس", amount: 12000, installment: 1320, installmentsCount: 12, cycle: 5, endDate: "15/10/2026", delay: 0, iscore: "جيد جدا", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000008242", clientName: "امينه عبدالعال موسي عويطي", requestId: "1001006491", mobile: "01098765432", activity: "خدمي خياطة وتفصيل", amount: 15000, installment: 1650, installmentsCount: 12, cycle: 4, endDate: "20/11/2026", delay: 2, iscore: "مرضي", officer: "محمد حسن عبدالرازق", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000011761", clientName: "امنيه عبدالناصر زاهر عبدالوالي", requestId: "1001006627", mobile: "01223456789", activity: "تجاري مستحضرات تجميل", amount: 17000, installment: 1870, installmentsCount: 12, cycle: 3, endDate: "05/12/2026", delay: 0, iscore: "ممتاز", officer: "محمد حسن عبدالرازق", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000011867", clientName: "سهره فاروق عزيز نخنوخ", requestId: "1001006582", mobile: "01112233445", activity: "تجاري ادوات منزلية", amount: 15000, installment: 1650, installmentsCount: 12, cycle: 6, endDate: "12/11/2026", delay: 0, iscore: "جيد جدا", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000012437", clientName: "سماح محمد علي عبدالرحمن", requestId: "1001006553", mobile: "01066554433", activity: "تجاري خضروات وفاكهة", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 5, endDate: "18/11/2026", delay: 4, iscore: "غير مرضي", officer: "كريم أشرف محمود", legalAction: "إنذار" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000012679", clientName: "نجلاء فتحي محمد عبدالرحمن", requestId: "1001006487", mobile: "01155443322", activity: "تجاري اغذية بقاله", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 8, endDate: "25/10/2026", delay: 0, iscore: "ممتاز", officer: "كريم أشرف محمود", legalAction: "لا يوجد" },
+      { branchCode: "1", branchName: "إمبابة", clientCode: "1000013144", clientName: "ايه ايهاب محمد عبدالسلام", requestId: "1001006511", mobile: "01011223344", activity: "انتاجي تصنيع حلويات", amount: 40000, installment: 4390, installmentsCount: 12, cycle: 6, endDate: "30/11/2026", delay: 0, iscore: "ممتاز", officer: "نرمين سمير سلامه توفيق", legalAction: "لا يوجد" },
+
+      // Branch 2: المطرية
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000016554", clientName: "ايناس حسين اسماعيل عبدالجليل", requestId: "1002007505", mobile: "01123459871", activity: "تجاري ملابس جاهزة", amount: 35000, installment: 3840, installmentsCount: 12, cycle: 6, endDate: "03/11/2026", delay: 0, iscore: "ممتاز", officer: "سارة محمود إبراهيم", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000023373", clientName: "عزه محمد نبيل علي", requestId: "1002007702", mobile: "01099887766", activity: "تجاري عطارة", amount: 15000, installment: 1650, installmentsCount: 12, cycle: 3, endDate: "14/11/2026", delay: 0, iscore: "جيد جدا", officer: "سارة محمود إبراهيم", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000027713", clientName: "دينا سعيد احمد", requestId: "1002008081", mobile: "01277665544", activity: "خدمي كوافير حريمي", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "28/11/2026", delay: 1, iscore: "بدون بيانات مسبقة", officer: "أحمد طارق السيد", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000030910", clientName: "اميره شعبان قرني حماد", requestId: "1002007792", mobile: "01188776655", activity: "تجاري احذية وشنط", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 5, endDate: "09/11/2026", delay: 0, iscore: "ممتاز", officer: "أحمد طارق السيد", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000033572", clientName: "احلام عبدالله عبدالعزيز بدوي", requestId: "1002007907", mobile: "01055443311", activity: "تجاري مفروشات", amount: 27000, installment: 2965, installmentsCount: 12, cycle: 4, endDate: "19/11/2026", delay: 0, iscore: "مرضي", officer: "سارة محمود إبراهيم", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000776291", clientName: "ارزاق محمد السيد جاد", requestId: "1002007703", mobile: "01133445566", activity: "تجاري اغذية بقاله", amount: 30000, installment: 3293, installmentsCount: 12, cycle: 7, endDate: "07/11/2026", delay: 5, iscore: "مخاطر مرتفعة", officer: "محمود عادل فتحي", legalAction: "متابعة قانونية" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1000895529", clientName: "مصطفى ابوزيد حسن ابوزيد", requestId: "1002004946", mobile: "01288990011", activity: "خدمي صيانة أجهزة", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 4, endDate: "22/10/2026", delay: 0, iscore: "جيد جدا", officer: "محمود عادل فتحي", legalAction: "لا يوجد" },
+      { branchCode: "2", branchName: "المطرية", clientCode: "1001070713", clientName: "مروه صلاح احمد علي", requestId: "1002008278", mobile: "01022334455", activity: "تجاري اكسسوارات", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 1, endDate: "04/12/2026", delay: 0, iscore: "بدون بيانات مسبقة", officer: "أحمد طارق السيد", legalAction: "لا يوجد" },
+
+      // Branch 3: شبرا مصر
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000044278", clientName: "منال ابراهيم عبدالحميد السيد", requestId: "1003008319", mobile: "01211223344", activity: "تجاري ملابس", amount: 50000, installment: 5485, installmentsCount: 12, cycle: 9, endDate: "02/11/2026", delay: 0, iscore: "ممتاز", officer: "مينا جرجس حبيب", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000045595", clientName: "الهام مقبل محمود", requestId: "1003008364", mobile: "01144556677", activity: "تجاري منظفات", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "11/11/2026", delay: 0, iscore: "مرضي", officer: "مينا جرجس حبيب", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000047065", clientName: "فاطمه عبدالمنعم محمد خليل", requestId: "1003008222", mobile: "01033221100", activity: "انتاجي مشغولات يدوية", amount: 40000, installment: 4390, installmentsCount: 12, cycle: 7, endDate: "29/10/2026", delay: 0, iscore: "ممتاز", officer: "هدى سامي عبدالنور", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000049957", clientName: "رشا يحي محمد هلال", requestId: "1003009201", mobile: "01199001122", activity: "تجاري أدوات كهربائية", amount: 50000, installment: 5485, installmentsCount: 12, cycle: 8, endDate: "16/12/2026", delay: 0, iscore: "جيد جدا", officer: "هدى سامي عبدالنور", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000050741", clientName: "سيده ابوبكر ابوالوفا ابوبكر", requestId: "1003008285", mobile: "01255667788", activity: "تجاري بقالة وسوبر ماركت", amount: 40000, installment: 4390, installmentsCount: 12, cycle: 6, endDate: "06/11/2026", delay: 3, iscore: "غير مرضي", officer: "مينا جرجس حبيب", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000053631", clientName: "اميره كمال حامد محمد ابوالعلا", requestId: "1003008714", mobile: "01077889900", activity: "خدمي حضانة أطفال", amount: 25000, installment: 2745, installmentsCount: 12, cycle: 5, endDate: "24/11/2026", delay: 0, iscore: "ممتاز", officer: "هدى سامي عبدالنور", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000664407", clientName: "اسراء خالد محمد عزيز", requestId: "1003008302", mobile: "01166778899", activity: "تجاري مستلزمات طبية", amount: 35000, installment: 3840, installmentsCount: 12, cycle: 4, endDate: "13/11/2026", delay: 0, iscore: "جيد جدا", officer: "عمرو نبيل فؤاد", legalAction: "لا يوجد" },
+      { branchCode: "3", branchName: "شبرا مصر", clientCode: "1000706747", clientName: "قوت القلوب احمد سعيد عبدالكريم", requestId: "1003008401", mobile: "01299887766", activity: "تجاري دواجن وطيور", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 3, endDate: "17/11/2026", delay: 0, iscore: "مرضي", officer: "عمرو نبيل فؤاد", legalAction: "لا يوجد" },
+
+      // Branch 12: المنيا 1
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000175354", clientName: "حياة علاء شحاته محمود", requestId: "1012004745", mobile: "01044332211", activity: "تجاري بقالة", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 5, endDate: "08/11/2026", delay: 0, iscore: "ممتاز", officer: "مصطفى كامل عبدالرحيم", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000178112", clientName: "انشراح قطب عيد عبدالله", requestId: "1012004859", mobile: "01122110099", activity: "انتاجي تربية مواشي", amount: 25000, installment: 2745, installmentsCount: 12, cycle: 6, endDate: "15/11/2026", delay: 0, iscore: "جيد جدا", officer: "مصطفى كامل عبدالرحيم", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000179448", clientName: "زينب كحيل محمد همام", requestId: "1012004806", mobile: "01233445566", activity: "تجاري ملابس", amount: 20000, installment: 2195, installmentsCount: 12, cycle: 4, endDate: "10/11/2026", delay: 2, iscore: "مرضي", officer: "إيمان صلاح الدين", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000180927", clientName: "عفاف سيد عبدالعزيز عبدالعليم", requestId: "1012005122", mobile: "01088776655", activity: "تجاري خضروات", amount: 13000, installment: 1430, installmentsCount: 12, cycle: 3, endDate: "27/11/2026", delay: 0, iscore: "جيد جدا", officer: "إيمان صلاح الدين", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000180944", clientName: "شربات محمد محمد عبدالعليم", requestId: "1012005123", mobile: "01155667788", activity: "تجاري فاكهة", amount: 13000, installment: 1430, installmentsCount: 12, cycle: 3, endDate: "27/11/2026", delay: 0, iscore: "ممتاز", officer: "إيمان صلاح الدين", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000182044", clientName: "مدحت محمد محمد محمود", requestId: "1012004167", mobile: "01012345678", activity: "تجاري مواد بناء وحديد", amount: 110000, installment: 12070, installmentsCount: 12, cycle: 10, endDate: "01/11/2026", delay: 0, iscore: "ممتاز", officer: "مصطفى كامل عبدالرحيم", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000722283", clientName: "زينب زيان سعيد الهم", requestId: "1012004999", mobile: "01177889900", activity: "تجاري مفروشات", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "21/11/2026", delay: 0, iscore: "بدون بيانات مسبقة", officer: "حسام الدين علي", legalAction: "لا يوجد" },
+      { branchCode: "12", branchName: "المنيا 1", clientCode: "1000868887", clientName: "على حسن شحاته محمود", requestId: "1012005021", mobile: "01244556677", activity: "خدمي ورشة حدادة", amount: 10000, installment: 1100, installmentsCount: 12, cycle: 2, endDate: "23/11/2026", delay: 6, iscore: "مخاطر مرتفعة", officer: "حسام الدين علي", legalAction: "إنذار" }
+    ];
+
+    // 3. DEFAULT USERS WITH STRICT BRANCH BINDING
+    const DEFAULT_USERS = [
+      { username: "admin", password: "1234", fullName: "مدير العمليات المركزي", role: "admin", branchCode: "ALL", branchName: "جميع الفروع" },
+      { username: "imbaba", password: "1234", fullName: "مشرف متابعة فرع إمبابة", role: "branch_user", branchCode: "1", branchName: "إمبابة" },
+      { username: "matariya", password: "1234", fullName: "مشرف متابعة فرع المطرية", role: "branch_user", branchCode: "2", branchName: "المطرية" },
+      { username: "shoubra", password: "1234", fullName: "مشرف متابعة فرع شبرا مصر", role: "branch_user", branchCode: "3", branchName: "شبرا مصر" },
+      { username: "minya1", password: "1234", fullName: "مشرف متابعة فرع المنيا 1", role: "branch_user", branchCode: "12", branchName: "المنيا 1" }
+    ];
+
+    // Storage Keys
+    const STORAGE_KEYS = {
+      USERS: "ops_withdrawn_users_v1",
+      RECORDS: "ops_withdrawn_records_v1",
+      NOTES: "ops_withdrawn_notes_v1",
+      SESSION: "ops_withdrawn_session_v1"
+    };
+
+    // Global State
+    let appUsers = [];
+    let allClientRecords = [];
+    let savedNotesMap = {}; // Key: `${requestId}_${clientCode}` -> { status, note, updatedBy, updatedAt }
+    let currentUser = null;
+    let filteredRecords = [];
+    let currentPage = 1;
+    let pageSize = 25;
+
+    // Initialize Application
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromStorage();
+      populateBranchDropdowns();
+      checkExistingSession();
+    });
+
+    function loadFromStorage() {
+      try {
+        const storedUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+        appUsers = storedUsers ? JSON.parse(storedUsers) : [...DEFAULT_USERS];
+        if (!storedUsers) localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(appUsers));
+
+        const storedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        allClientRecords = storedRecords ? JSON.parse(storedRecords) : [...INITIAL_SAMPLE_DATA];
+
+        const storedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+        if (storedNotes) {
+          savedNotesMap = JSON.parse(storedNotes);
+        } else {
+          // Seed 2 sample notes so the user sees how notes look immediately
+          savedNotesMap = {
+            "1001006367_1000000948": {
+              status: "تم التواصل - يرغب في التجديد",
+              note: "تم التواصل هاتفياً مع العميلة وأبدت رغبتها في تجديد التمويل بقيمة 35,000 جنيه بداية الأسبوع القادم.",
+              updatedBy: "مشرف متابعة فرع إمبابة",
+              updatedAt: "30/12/2026 - 11:20 ص"
+            },
+            "1002007505_1000016554": {
+              status: "جاري المتابعة",
+              note: "العميلة طلبت مهلة يومين لحين استلام بضاعة المحل الجديدة وتحديد موعد الزيارة.",
+              updatedBy: "مشرف متابعة فرع المطرية",
+              updatedAt: "30/12/2026 - 01:45 م"
+            }
+          };
+          localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(savedNotesMap));
+        }
+      } catch (e) {
+        console.error("Storage error:", e);
+        appUsers = [...DEFAULT_USERS];
+        allClientRecords = [...INITIAL_SAMPLE_DATA];
+      }
+    }
+
+    function getRecordKey(rec) {
+      return `${rec.requestId || ""}_${rec.clientCode || ""}`;
+    }
+
+    // ==================== AUTHENTICATION ====================
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById("login-username").value.trim().toLowerCase();
+      const passwordInput = document.getElementById("login-password").value.trim();
+      attemptLogin(usernameInput, passwordInput);
+    });
+
+    function quickLogin(username, password) {
+      document.getElementById("login-username").value = username;
+      document.getElementById("login-password").value = password;
+      attemptLogin(username, password);
+    }
+
+    function attemptLogin(username, password) {
+      const errorBox = document.getElementById("login-error");
+      const user = appUsers.find(u => u.username.toLowerCase() === username && u.password === password);
+
+      if (!user) {
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      currentUser = user;
+      sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
+      enterApp();
+      showToast(`مرحباً بك، ${user.fullName}`, "success");
+    }
+
+    function checkExistingSession() {
+      const savedSession = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          // Re-verify user still exists in appUsers
+          const validUser = appUsers.find(u => u.username === parsed.username);
+          if (validUser) {
+            currentUser = validUser;
+            enterApp();
+          }
+        } catch (e) {
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+        }
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("flex");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-password").value = "";
+    }
+
+    // ==================== ENTER APP & STRICT ROLE ISOLATION ====================
+    function enterApp() {
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("app-view").classList.add("flex");
+
+      // Set Header Info
+      document.getElementById("header-user-name").textContent = currentUser.fullName;
+
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      const adminTabs = document.getElementById("admin-nav-tabs");
+      const adminBranchFilterWrapper = document.getElementById("admin-branch-filter-wrapper");
+      const officerFilterWrapper = document.getElementById("officer-filter-wrapper");
+
+      if (isAdmin) {
+        document.getElementById("header-branch-text").textContent = "صلاحية شاملة: جميع الفروع (145 فرع)";
+        document.getElementById("header-user-role").textContent = "مدير النظام / العمليات";
+        document.getElementById("scope-banner-title").textContent = "وضع الإدارة الشامل - عرض جميع الفروع وإدارة المستخدمين";
+        adminTabs.classList.remove("hidden");
+        adminBranchFilterWrapper.classList.remove("hidden");
+        officerFilterWrapper.classList.remove("lg:col-span-3");
+        officerFilterWrapper.classList.add("lg:col-span-2");
+        renderUsersTable();
+      } else {
+        document.getElementById("header-branch-text").textContent = `فرع ${currentUser.branchName} (كود: ${currentUser.branchCode})`;
+        document.getElementById("header-user-role").textContent = `مستخدم فرع مقيد بكود (${currentUser.branchCode})`;
+        document.getElementById("scope-banner-title").textContent = `بيانات فرع (${currentUser.branchName} - كود ${currentUser.branchCode}) فقط — للعرض فقط وغير قابلة للتعديل`;
+        adminTabs.classList.add("hidden");
+        adminBranchFilterWrapper.classList.add("hidden");
+        officerFilterWrapper.classList.remove("lg:col-span-2");
+        officerFilterWrapper.classList.add("lg:col-span-3");
+      }
+
+      switchTab("clients");
+      populateOfficerFilter();
+      applyFilters();
+    }
+
+    function switchTab(tabName) {
+      const clientsSection = document.getElementById("section-clients");
+      const adminSection = document.getElementById("section-admin");
+      const btnClients = document.getElementById("tab-btn-clients");
+      const btnAdmin = document.getElementById("tab-btn-admin");
+
+      if (tabName === "admin" && (currentUser.role === "admin" || currentUser.branchCode === "ALL")) {
+        clientsSection.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        btnAdmin.classList.add("bg-emerald-600", "text-white");
+        btnAdmin.classList.remove("text-slate-300");
+        btnClients.classList.remove("bg-emerald-600", "text-white");
+        btnClients.classList.add("text-slate-300");
+      } else {
+        adminSection.classList.add("hidden");
+        clientsSection.classList.remove("hidden");
+        btnClients.classList.add("bg-emerald-600", "text-white");
+        btnClients.classList.remove("text-slate-300");
+        btnAdmin.classList.remove("bg-emerald-600", "text-white");
+        btnAdmin.classList.add("text-slate-300");
+      }
+    }
+
+    // ==================== CORE DATA ACCESS (STRICTLY SCOPED BY USER BRANCH) ====================
+    function getAuthorizedRecords() {
+      if (!currentUser) return [];
+      if (currentUser.role === "admin" || currentUser.branchCode === "ALL") {
+        return allClientRecords;
+      }
+      // Strictly filter by the user's assigned branchCode
+      const allowedCode = String(currentUser.branchCode).trim();
+      return allClientRecords.filter(r => String(r.branchCode).trim() === allowedCode);
+    }
+
+    function populateBranchDropdowns() {
+      // Merge master 145 branches with any dynamically imported branches from Excel
+      const branchMap = new Map();
+      ALL_BRANCHES_MASTER.forEach(b => branchMap.set(String(b.code).trim(), b.name));
+      allClientRecords.forEach(r => {
+        if (r.branchCode && r.branchName) {
+          branchMap.set(String(r.branchCode).trim(), String(r.branchName).trim());
+        }
+      });
+
+      const sortedBranches = Array.from(branchMap.entries())
+        .map(([code, name]) => ({ code, name }))
+        .sort((a, b) => Number(a.code) - Number(b.code));
+
+      // 1. Admin User Creation Dropdown
+      const userBranchSelect = document.getElementById("user-branch-select");
+      userBranchSelect.innerHTML = `<option value="ALL">مدير النظام - جميع الفروع (Admin)</option>`;
+      sortedBranches.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = `${b.code}|${b.name}`;
+        opt.textContent = `${b.code} - ${b.name}`;
+        userBranchSelect.appendChild(opt);
+      });
+
+      // 2. Admin Filter Dropdown (Only shows branches present in current dataset)
+      const activeBranchCodes = new Set(allClientRecords.map(r => String(r.branchCode).trim()));
+      const filterBranchSelect = document.getElementById("filter-branch");
+      filterBranchSelect.innerHTML = `<option value="">كل الفروع (${activeBranchCodes.size} فرع)</option>`;
+      sortedBranches
+        .filter(b => activeBranchCodes.has(b.code))
+        .forEach(b => {
+          const opt = document.createElement("option");
+          opt.value = b.code;
+          opt.textContent = `فرع ${b.code} - ${b.name}`;
+          filterBranchSelect.appendChild(opt);
+        });
+    }
+
+    function populateOfficerFilter() {
+      const authorized = getAuthorizedRecords();
+      const officers = [...new Set(authorized.map(r => r.officer).filter(Boolean))].sort();
+      const select = document.getElementById("filter-officer");
+      select.innerHTML = `<option value="">كل مسئولي الائتمان (${officers.length})</option>`;
+      officers.forEach(off => {
+        const opt = document.createElement("option");
+        opt.value = off;
+        opt.textContent = off;
+        select.appendChild(opt);
+      });
+    }
+
+    // ==================== FILTERING, KPIS & TABLE RENDERING ====================
+    function applyFilters() {
+      const authorized = getAuthorizedRecords();
+      const searchQuery = document.getElementById("filter-search").value.trim().toLowerCase();
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      const branchFilter = isAdmin ? document.getElementById("filter-branch").value : "";
+      const officerFilter = document.getElementById("filter-officer").value;
+      const iscoreFilter = document.getElementById("filter-iscore").value;
+      const noteStatusFilter = document.getElementById("filter-note-status").value;
+
+      filteredRecords = authorized.filter(rec => {
+        // Branch filter (admin only)
+        if (branchFilter && String(rec.branchCode).trim() !== branchFilter) return false;
+
+        // Officer filter
+        if (officerFilter && rec.officer !== officerFilter) return false;
+
+        // ISCORE filter
+        if (iscoreFilter && String(rec.iscore).trim() !== iscoreFilter) return false;
+
+        // Note status filter
+        const noteObj = savedNotesMap[getRecordKey(rec)];
+        const hasNote = Boolean(noteObj && (noteObj.note || noteObj.status));
+        if (noteStatusFilter === "has_note" && !hasNote) return false;
+        if (noteStatusFilter === "no_note" && hasNote) return false;
+        if (noteStatusFilter && noteStatusFilter !== "has_note" && noteStatusFilter !== "no_note") {
+          if (!noteObj || noteObj.status !== noteStatusFilter) return false;
+        }
+
+        // Text search
+        if (searchQuery) {
+          const haystack = `${rec.clientName} ${rec.clientCode} ${rec.requestId} ${rec.mobile} ${rec.activity}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+
+        return true;
+      });
+
+      currentPage = 1;
+      updateKPIs(filteredRecords);
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-branch").value = "";
+      document.getElementById("filter-officer").value = "";
+      document.getElementById("filter-iscore").value = "";
+      document.getElementById("filter-note-status").value = "";
+      applyFilters();
+    }
+
+    function updateKPIs(records) {
+      const totalClients = records.length;
+      const totalAmount = records.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      let notedCount = 0;
+
+      records.forEach(r => {
+        const n = savedNotesMap[getRecordKey(r)];
+        if (n && (n.note || n.status)) notedCount++;
+      });
+
+      const pendingCount = totalClients - notedCount;
+      const percent = totalClients > 0 ? Math.round((notedCount / totalClients) * 100) : 0;
+
+      document.getElementById("kpi-total-clients").textContent = totalClients.toLocaleString("ar-EG");
+      document.getElementById("kpi-total-amount").textContent = `${totalAmount.toLocaleString("en-US")} ج.م`;
+      document.getElementById("kpi-noted-clients").textContent = notedCount.toLocaleString("ar-EG");
+      document.getElementById("kpi-noted-percent").textContent = `نسبة الإنجاز: ${percent}%`;
+      document.getElementById("kpi-pending-clients").textContent = pendingCount.toLocaleString("ar-EG");
+
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      document.getElementById("kpi-branch-sub").textContent = isAdmin
+        ? "إجمالي الفروع المعروضة"
+        : `فرع ${currentUser.branchName} (${currentUser.branchCode})`;
+    }
+
+    function formatMobileNumber(raw) {
+      if (!raw) return "-";
+      let digits = String(raw).replace(/\D/g, "");
+      if (digits.length === 10 && digits.startsWith("1")) {
+        digits = "0" + digits;
+      } else if (digits.startsWith("201") && digits.length === 12) {
+        digits = "0" + digits.slice(2);
+      }
+      return digits || String(raw);
+    }
+
+    function getIscoreBadge(score) {
+      const s = String(score || "").trim();
+      if (s === "ممتاز") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">ممتاز</span>`;
+      if (s === "جيد جدا") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200">جيد جدا</span>`;
+      if (s === "مرضي") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">مرضي</span>`;
+      if (s === "غير مرضي") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">غير مرضي</span>`;
+      if (s === "مخاطر مرتفعة") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">مخاطر مرتفعة</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${s || "بدون بيانات"}</span>`;
+    }
+
+    function getStatusTagBadge(status) {
+      if (!status) return "";
+      if (status.includes("يرغب")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 mb-1">${status}</span>`;
+      if (status.includes("رافض")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800 mb-1">${status}</span>`;
+      if (status.includes("مغلق")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 mb-1">${status}</span>`;
+      return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 mb-1">${status}</span>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("clients-table-body");
+      const emptyState = document.getElementById("empty-state");
+      const total = filteredRecords.length;
+
+      document.getElementById("filtered-count-badge").textContent = `${total.toLocaleString("ar-EG")} عميل`;
+
+      if (total === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        document.getElementById("pagination-info").textContent = "عرض 0 من أصل 0";
+        document.getElementById("page-indicator").textContent = "صفحة 0 من 0";
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      const totalPages = Math.ceil(total / pageSize);
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, total);
+      const pageSlice = filteredRecords.slice(startIdx, endIdx);
+
+      const rowsHtml = pageSlice.map((rec, idx) => {
+        const key = getRecordKey(rec);
+        const noteData = savedNotesMap[key];
+        const formattedPhone = formatMobileNumber(rec.mobile);
+        const waPhone = formattedPhone.startsWith("0") ? `2${formattedPhone}` : formattedPhone;
+        const delayVal = Number(rec.delay) || 0;
+        const delayBadge = delayVal > 0
+          ? `<span class="px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700">${delayVal} يوم</span>`
+          : `<span class="text-slate-400 font-semibold">0</span>`;
+
+        const noteCellContent = noteData && (noteData.note || noteData.status)
+          ? `<div class="whitespace-normal max-w-[260px]">
+              ${getStatusTagBadge(noteData.status)}
+              <p class="text-xs text-slate-800 font-medium leading-snug line-clamp-2" title="${escapeHtml(noteData.note)}">${escapeHtml(noteData.note)}</p>
+              <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+                <span><i class="fa-solid fa-user-pen ml-0.5"></i> ${escapeHtml(noteData.updatedBy || "")}</span>
+                <button type="button" onclick="openNoteModal('${key}')" class="text-emerald-700 hover:text-emerald-900 font-bold underline">تعديل</button>
+              </div>
+            </div>`
+          : `<button type="button" onclick="openNoteModal('${key}')"
+              class="w-full py-1.5 px-3 rounded-lg border border-dashed border-emerald-400 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>إضافة ملاحظة متابعة</span>
+            </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition select-none">
+            <td class="py-2.5 px-3 text-center text-slate-400 font-semibold border-l border-slate-100">${startIdx + idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-700 border-l border-slate-100 text-center bg-slate-50/40">${escapeHtml(rec.branchCode)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800 border-l border-slate-100">${escapeHtml(rec.branchName)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.clientCode)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 border-l border-slate-100">${escapeHtml(rec.clientName)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.requestId)}</td>
+            <td class="py-2.5 px-3 border-l border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-slate-700" dir="ltr">${escapeHtml(formattedPhone)}</span>
+                ${formattedPhone !== "-" ? `
+                  <a href="tel:${formattedPhone}" title="اتصال هاتفي" class="w-6 h-6 rounded-md bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-phone text-[10px]"></i>
+                  </a>
+                  <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" title="مراسلة واتساب" class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-brands fa-whatsapp text-xs"></i>
+                  </a>
+                ` : ""}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-600 border-l border-slate-100">${escapeHtml(rec.activity || "-")}</td>
+            <td class="py-2.5 px-3 font-bold text-emerald-800 border-l border-slate-100">${Number(rec.amount || 0).toLocaleString("en-US")}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-700 border-l border-slate-100">${Number(rec.installment || 0).toLocaleString("en-US")}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600 border-l border-slate-100">${escapeHtml(rec.installmentsCount || "-")}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-700 border-l border-slate-100">${escapeHtml(rec.cycle || "-")}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.endDate || "-")}</td>
+            <td class="py-2.5 px-3 text-center border-l border-slate-100">${delayBadge}</td>
+            <td class="py-2.5 px-3 border-l border-slate-100">${getIscoreBadge(rec.iscore)}</td>
+            <td class="py-2.5 px-3 text-slate-700 font-medium border-l border-slate-100">${escapeHtml(rec.officer || "-")}</td>
+            <td class="py-2.5 px-3 text-slate-600 border-l border-slate-100">${escapeHtml(rec.legalAction || "لا يوجد")}</td>
+            <!-- Editable Notes Column -->
+            <td class="py-2.5 px-3 bg-emerald-50/30 sticky-col-left shadow-[-4px_0_8px_rgba(0,0,0,0.04)] border-r border-emerald-100 select-text">
+              ${noteCellContent}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rowsHtml;
+
+      // Update Pagination UI
+      document.getElementById("pagination-info").textContent = `عرض ${(startIdx + 1).toLocaleString("ar-EG")} - ${endIdx.toLocaleString("ar-EG")} من أصل ${total.toLocaleString("ar-EG")} عميل`;
+      document.getElementById("page-indicator").textContent = `صفحة ${currentPage} من ${totalPages}`;
+      document.getElementById("btn-first-page").disabled = currentPage <= 1;
+      document.getElementById("btn-prev-page").disabled = currentPage <= 1;
+      document.getElementById("btn-next-page").disabled = currentPage >= totalPages;
+      document.getElementById("btn-last-page").disabled = currentPage >= totalPages;
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.ceil(filteredRecords.length / pageSize);
+      const next = currentPage + delta;
+      if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        renderTable();
+      }
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderTable();
+    }
+
+    function goToLastPage() {
+      currentPage = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+      renderTable();
+    }
+
+    function changePageSize() {
+      pageSize = Number(document.getElementById("page-size-select").value) || 25;
+      currentPage = 1;
+      renderTable();
+    }
+
+    // ==================== NOTES MODAL (ONLY EDITABLE FIELD) ====================
+    function openNoteModal(recordKey) {
+      const rec = getAuthorizedRecords().find(r => getRecordKey(r) === recordKey);
+      if (!rec) {
+        showToast("غير مصرح لك بالوصول إلى سجل هذا العميل.", "error");
+        return;
+      }
+
+      document.getElementById("modal-record-key").value = recordKey;
+      document.getElementById("modal-client-subtitle").textContent = `${rec.clientName} (كود: ${rec.clientCode})`;
+      document.getElementById("modal-branch").textContent = `${rec.branchName} (${rec.branchCode})`;
+      document.getElementById("modal-request-id").textContent = rec.requestId;
+      document.getElementById("modal-amount-phone").textContent = `${Number(rec.amount || 0).toLocaleString("en-US")} ج.م | ${formatMobileNumber(rec.mobile)}`;
+
+      const existing = savedNotesMap[recordKey];
+      document.getElementById("modal-followup-status").value = existing?.status || "";
+      document.getElementById("modal-note-text").value = existing?.note || "";
+
+      const infoBox = document.getElementById("modal-last-updated-info");
+      if (existing && existing.updatedAt) {
+        infoBox.classList.remove("hidden");
+        document.getElementById("modal-last-updated-text").textContent = `آخر تحديث بواسطة: ${existing.updatedBy} بتاريخ ${existing.updatedAt}`;
+      } else {
+        infoBox.classList.add("hidden");
+      }
+
+      const modal = document.getElementById("note-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("modal-note-text").focus();
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById("note-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveClientNote(e) {
+      e.preventDefault();
+      const key = document.getElementById("modal-record-key").value;
+      const status = document.getElementById("modal-followup-status").value.trim();
+      const note = document.getElementById("modal-note-text").value.trim();
+
+      const now = new Date();
+      const timestamp = now.toLocaleDateString("ar-EG") + " - " + now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+      savedNotesMap[key] = {
+        status,
+        note,
+        updatedBy: currentUser.fullName,
+        updatedAt: timestamp
+      };
+
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(savedNotesMap));
+      closeNoteModal();
+      updateKPIs(filteredRecords);
+      renderTable();
+      showToast("تم حفظ ملاحظة المتابعة بنجاح.", "success");
+    }
+
+    // ==================== EXCEL IMPORT & EXPORT (SHEETJS) ====================
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+
+          // Prefer sheet named 'تفاصيل العملاء المنسحبين -  (2)' or containing 'تفاصيل', fallback to first sheet
+          let targetSheetName = workbook.SheetNames.find(name => name.includes("تفاصيل العملاء المنسحبين")) || workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[targetSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast("ملف الإكسل فارغ أو لا يحتوي على صفوف بيانات.", "error");
+            return;
+          }
+
+          const parsedRecords = rawRows
+            .map(row => {
+              // Normalize keys by trimming whitespace
+              const norm = {};
+              Object.keys(row).forEach(k => {
+                norm[k.trim()] = row[k];
+              });
+
+              const branchCode = String(norm["كود الفرع"] ?? "").trim();
+              const branchName = String(norm["التجميع"] ?? "").trim();
+              const clientCode = String(norm["كود العميل"] ?? "").trim();
+              const clientName = String(norm["اسم العميل"] ?? "").trim();
+              const requestId = String(norm["رقم الطلب"] ?? "").trim();
+
+              if (!clientName && !clientCode && !requestId) return null;
+
+              // Format Excel serial date if needed
+              let endDateVal = norm["تاريخ الانتهاء"];
+              if (typeof endDateVal === "number" && endDateVal > 20000) {
+                const jsDate = new Date(Math.round((endDateVal - 25569) * 86400 * 1000));
+                endDateVal = jsDate.toLocaleDateString("en-GB");
+              } else {
+                endDateVal = String(endDateVal ?? "").trim();
+              }
+
+              const rec = {
+                branchCode,
+                branchName,
+                clientCode,
+                clientName,
+                requestId,
+                mobile: formatMobileNumber(norm["رقم الجوال5"] ?? norm["رقم الجوال"] ?? ""),
+                activity: String(norm["النشاط (قطاع العمل)"] ?? norm["النشاط"] ?? "").trim(),
+                amount: Number(norm["قيمة التمويل"]) || 0,
+                installment: Number(norm["القسط"]) || 0,
+                installmentsCount: norm["الأقساط"] ?? "",
+                cycle: norm["الدورة"] ?? "",
+                endDate: endDateVal,
+                delay: Number(norm["تاخير"] ?? norm["تأخير"]) || 0,
+                iscore: String(norm["ISCORE"] ?? "").trim(),
+                officer: String(norm["مسئول الإئتمان"] ?? norm["مسئول الائتمان"] ?? "").trim(),
+                legalAction: String(norm["الاجراء القانوني"] ?? "لا يوجد").trim()
+              };
+
+              // If the uploaded Excel already had a "الملاحظات" column, import it if no newer local note exists
+              const importedNote = String(norm["الملاحظات"] ?? "").trim();
+              const importedStatus = String(norm["حالة المتابعة"] ?? "").trim();
+              const key = getRecordKey(rec);
+              if ((importedNote || importedStatus) && !savedNotesMap[key]) {
+                savedNotesMap[key] = {
+                  status: importedStatus,
+                  note: importedNote,
+                  updatedBy: "مستورد من Excel",
+                  updatedAt: new Date().toLocaleDateString("ar-EG")
+                };
+              }
+
+              return rec;
+            })
+            .filter(Boolean);
+
+          allClientRecords = parsedRecords;
+          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(allClientRecords));
+          localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(savedNotesMap));
+
+          populateBranchDropdowns();
+          populateOfficerFilter();
+          applyFilters();
+
+          const statusBox = document.getElementById("upload-status-box");
+          statusBox.classList.remove("hidden");
+          document.getElementById("upload-status-title").textContent = `تم استيراد ${parsedRecords.length.toLocaleString("ar-EG")} سجل بنجاح!`;
+          document.getElementById("upload-status-details").textContent = `ورقة العمل: "${targetSheetName}" — تم الحفاظ على جميع الملاحظات المحفوظة وتحديث قائمة الفروع.`;
+          showToast(`تم تحميل ${parsedRecords.length} عميل من ملف الإكسل بنجاح`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast("حدث خطأ أثناء قراءة ملف الإكسل. تأكد من صحة تنسيق الملف.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportToExcel() {
+      const recordsToExport = filteredRecords.length > 0 ? filteredRecords : getAuthorizedRecords();
+      if (recordsToExport.length === 0) {
+        showToast("لا توجد بيانات لتصديرها.", "error");
+        return;
+      }
+
+      const exportRows = recordsToExport.map(rec => {
+        const noteObj = savedNotesMap[getRecordKey(rec)] || {};
+        return {
+          "كود الفرع": rec.branchCode,
+          "التجميع": rec.branchName,
+          "كود العميل": rec.clientCode,
+          "اسم العميل": rec.clientName,
+          "رقم الطلب": rec.requestId,
+          "رقم الجوال5": formatMobileNumber(rec.mobile),
+          "النشاط (قطاع العمل)": rec.activity,
+          "قيمة التمويل": rec.amount,
+          "القسط": rec.installment,
+          "الأقساط": rec.installmentsCount,
+          "الدورة": rec.cycle,
+          "تاريخ الانتهاء": rec.endDate,
+          "تاخير": rec.delay,
+          "ISCORE": rec.iscore,
+          "مسئول الإئتمان": rec.officer,
+          "الاجراء القانوني": rec.legalAction,
+          "حالة المتابعة": noteObj.status || "",
+          "الملاحظات": noteObj.note || "",
+          "تم التحديث بواسطة": noteObj.updatedBy || "",
+          "تاريخ التحديث": noteObj.updatedAt || ""
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "متابعة العملاء المنسحبين");
+
+      const branchTag = (currentUser.role === "admin" || currentUser.branchCode === "ALL")
+        ? "جميع_الفروع"
+        : `فرع_${currentUser.branchName}_${currentUser.branchCode}`;
+
+      XLSX.writeFile(workbook, `تقرير_العملاء_المنسحبين_${branchTag}.xlsx`);
+      showToast("تم تصدير ملف الإكسل بالملاحظات بنجاح.", "success");
+    }
+
+    function resetDemoData() {
+      allClientRecords = [...INITIAL_SAMPLE_DATA];
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(allClientRecords));
+      populateBranchDropdowns();
+      populateOfficerFilter();
+      applyFilters();
+      document.getElementById("upload-status-box").classList.add("hidden");
+      showToast("تمت استعادة البيانات التجريبية الافتراضية (32 عميل).", "success");
+    }
+
+    // ==================== ADMIN USER MANAGEMENT ====================
+    function renderUsersTable() {
+      const tbody = document.getElementById("users-table-body");
+      tbody.innerHTML = appUsers.map(u => {
+        const isAll = u.role === "admin" || u.branchCode === "ALL";
+        const badge = isAll
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-white">مدير النظام (جميع الفروع)</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">فرع ${escapeHtml(u.branchName)} (كود: ${escapeHtml(u.branchCode)})</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(u.fullName)}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-700">${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-500">${escapeHtml(u.password)}</td>
+            <td class="py-2.5 px-3">${badge}</td>
+            <td class="py-2.5 px-3 text-center space-x-1 space-x-reverse">
+              <button type="button" onclick="editUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white font-bold transition">
+                تعديل
+              </button>
+              ${u.username !== "admin" ? `
+                <button type="button" onclick="deleteUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white font-bold transition">
+                  حذف
+                </button>
+              ` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const originalUsername = document.getElementById("edit-user-original-username").value.trim();
+      const fullName = document.getElementById("user-fullname").value.trim();
+      const username = document.getElementById("user-username").value.trim().toLowerCase();
+      const password = document.getElementById("user-password").value.trim();
+      const branchVal = document.getElementById("user-branch-select").value;
+
+      if (!fullName || !username || !password) return;
+
+      // Check duplicate username
+      const exists = appUsers.find(u => u.username.toLowerCase() === username && u.username.toLowerCase() !== originalUsername.toLowerCase());
+      if (exists) {
+        showToast("اسم المستخدم مسجل بالفعل لموظف آخر.", "error");
+        return;
+      }
+
+      let role = "branch_user";
+      let branchCode = "";
+      let branchName = "";
+
+      if (branchVal === "ALL") {
+        role = "admin";
+        branchCode = "ALL";
+        branchName = "جميع الفروع";
+      } else {
+        const [code, name] = branchVal.split("|");
+        branchCode = code;
+        branchName = name;
+      }
+
+      const newUserObj = { username, password, fullName, role, branchCode, branchName };
+
+      if (originalUsername) {
+        const idx = appUsers.findIndex(u => u.username === originalUsername);
+        if (idx !== -1) appUsers[idx] = newUserObj;
+        showToast("تم تحديث بيانات المستخدم وصلاحية الفرع بنجاح.", "success");
+      } else {
+        appUsers.push(newUserObj);
+        showToast(`تم إنشاء حساب (${username}) وربطه بفرع ${branchName}.`, "success");
+      }
+
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(appUsers));
+      resetUserForm();
+      renderUsersTable();
+    }
+
+    function editUser(username) {
+      const user = appUsers.find(u => u.username === username);
+      if (!user) return;
+
+      document.getElementById("edit-user-original-username").value = user.username;
+      document.getElementById("user-fullname").value = user.fullName;
+      document.getElementById("user-username").value = user.username;
+      document.getElementById("user-password").value = user.password;
+
+      const select = document.getElementById("user-branch-select");
+      if (user.role === "admin" || user.branchCode === "ALL") {
+        select.value = "ALL";
+      } else {
+        select.value = `${user.branchCode}|${user.branchName}`;
+      }
+
+      document.getElementById("cancel-edit-user-btn").classList.remove("hidden");
+      document.getElementById("save-user-btn").innerHTML = `<i class="fa-solid fa-check"></i><span>تحديث بيانات المستخدم</span>`;
+    }
+
+    function deleteUser(username) {
+      if (username === "admin") return;
+      appUsers = appUsers.filter(u => u.username !== username);
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(appUsers));
+      renderUsersTable();
+      showToast("تم حذف المستخدم من النظام.", "success");
+    }
+
+    function resetUserForm() {
+      document.getElementById("edit-user-original-username").value = "";
+      document.getElementById("user-form").reset();
+      document.getElementById("cancel-edit-user-btn").classList.add("hidden");
+      document.getElementById("save-user-btn").innerHTML = `<i class="fa-solid fa-user-plus"></i><span>حفظ المستخدم وربطه بالفرع</span>`;
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgClass = type === "error"
+        ? "bg-rose-900 border-rose-700 text-white"
+        : "bg-slate-900 border-emerald-500 text-white";
+      const iconClass = type === "error"
+        ? "fa-circle-exclamation text-rose-400"
+        : "fa-circle-check text-emerald-400";
+
+      toast.className = `pointer-events-auto border-r-4 ${bgClass} px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2.5 animate-fade-in`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
