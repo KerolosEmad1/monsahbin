@@ -43,10 +43,6 @@
       background-color: #f1f5f9;
       color: #0f172a;
     }
-    /* Explicit rule to prevent Tailwind flex/grid classes from overriding hidden attribute */
-    [hidden] {
-      display: none !important;
-    }
     /* Custom scrollbar for wide data table */
     .table-container::-webkit-scrollbar {
       height: 10px;
@@ -88,7 +84,7 @@
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- ==================== 1. LOGIN SCREEN ==================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
+  <div id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-fade-in">
       
       <!-- Brand / Info Side -->
@@ -131,62 +127,109 @@
         </div>
       </div>
 
-      <!-- Single Clean Login Form -->
-      <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center bg-white">
-        <div class="mb-7">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4 border border-emerald-100">
-            <i class="fa-solid fa-user-shield"></i>
-          </div>
-          <h2 class="text-2xl font-extrabold text-slate-800">تسجيل الدخول</h2>
-          <p class="text-sm text-slate-500 mt-1">يرجى إدخال اسم المستخدم وكلمة المرور المخصصة لفرعك</p>
+      <!-- Login Form & Quick Demo Accounts -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-800">تسجيل الدخول للنظام</h2>
+          <p class="text-sm text-slate-500 mt-1">أدخل اسم المستخدم وكلمة المرور المرتبطة بفرعك</p>
         </div>
 
-        <form id="login-form" class="space-y-5" novalidate>
+        <form id="login-form" class="space-y-4">
           <div>
-            <label for="username-input" class="block text-sm font-bold text-slate-700 mb-2">اسم المستخدم</label>
+            <label for="login-username" class="block text-sm font-semibold text-slate-700 mb-1.5">اسم المستخدم</label>
             <div class="relative">
-              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
                 <i class="fa-solid fa-user"></i>
               </span>
-              <input type="text" id="username-input" name="username" required autocomplete="username"
-                placeholder="أدخل اسم المستخدم"
-                class="w-full pr-10 pl-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm bg-slate-50/50 focus:bg-white" />
+              <input type="text" id="login-username" required autocomplete="username"
+                placeholder="مثال: imbaba أو admin"
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
             </div>
           </div>
 
           <div>
-            <label for="password-input" class="block text-sm font-bold text-slate-700 mb-2">كلمة المرور</label>
+            <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">كلمة المرور</label>
             <div class="relative">
-              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
+              <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
                 <i class="fa-solid fa-key"></i>
               </span>
-              <input type="password" id="password-input" name="password" required autocomplete="current-password"
-                placeholder="أدخل كلمة المرور"
-                class="w-full pr-10 pl-11 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm bg-slate-50/50 focus:bg-white" />
-              <button type="button" id="toggle-password-btn" onclick="togglePasswordVisibility()" title="إظهار / إخفاء كلمة المرور"
-                class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 hover:text-slate-700 transition">
-                <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
-              </button>
+              <input type="password" id="login-password" required autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
             </div>
           </div>
 
-          <div id="login-error" hidden class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-circle-exclamation text-sm"></i>
+          <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
             <span id="login-error-text">اسم المستخدم أو كلمة المرور غير صحيحة.</span>
           </div>
 
           <button type="submit"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-sm">
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i>
-            <span>دخول</span>
+            <span>دخول إلى النظام</span>
           </button>
         </form>
+
+        <!-- Quick Demo Logins -->
+        <div class="mt-7 pt-5 border-t border-slate-200">
+          <p class="text-xs font-bold text-slate-500 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-amber-500"></i>
+            <span>دخول سريع للتجربة (كلمة المرور الافتراضية: 1234):</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="quickLogin('admin', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-slate-800 hover:bg-slate-50 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">مدير العمليات (Admin)</div>
+                <div class="text-[11px] text-emerald-700 font-semibold">جميع الفروع + رفع Excel</div>
+              </div>
+              <span class="text-xs bg-slate-800 text-white px-2 py-1 rounded-lg group-hover:bg-emerald-600 transition">admin</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('imbaba', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع إمبابة (كود 1)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع إمبابة فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">imbaba</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('matariya', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع المطرية (كود 2)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع المطرية فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">matariya</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('shoubra', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع شبرا مصر (كود 3)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع شبرا مصر فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">shoubra</span>
+            </button>
+
+            <button type="button" onclick="quickLogin('minya1', '1234')"
+              class="text-right p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition flex items-center justify-between group sm:col-span-2">
+              <div>
+                <div class="text-xs font-bold text-slate-800">فرع المنيا 1 (كود 12)</div>
+                <div class="text-[11px] text-slate-500">بيانات فرع المنيا 1 فقط</div>
+              </div>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition">minya1</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
-  <div id="app-shell" hidden class="flex-col min-h-screen">
+  <div id="app-view" class="hidden flex-col min-h-screen">
     
     <!-- Top Navbar -->
     <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
@@ -858,44 +901,27 @@
     // ==================== AUTHENTICATION ====================
     document.getElementById("login-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const usernameInput = document.getElementById("username-input").value.trim().toLowerCase();
-      const passwordInput = document.getElementById("password-input").value.trim();
+      const usernameInput = document.getElementById("login-username").value.trim().toLowerCase();
+      const passwordInput = document.getElementById("login-password").value.trim();
       attemptLogin(usernameInput, passwordInput);
     });
 
-    function togglePasswordVisibility() {
-      const pwdInput = document.getElementById("password-input");
-      const icon = document.getElementById("toggle-password-icon");
-      if (pwdInput.type === "password") {
-        pwdInput.type = "text";
-        icon.classList.remove("fa-eye");
-        icon.classList.add("fa-eye-slash");
-      } else {
-        pwdInput.type = "password";
-        icon.classList.remove("fa-eye-slash");
-        icon.classList.add("fa-eye");
-      }
+    function quickLogin(username, password) {
+      document.getElementById("login-username").value = username;
+      document.getElementById("login-password").value = password;
+      attemptLogin(username, password);
     }
 
     function attemptLogin(username, password) {
       const errorBox = document.getElementById("login-error");
-      const errorText = document.getElementById("login-error-text");
-
-      if (!username || !password) {
-        errorText.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور.";
-        errorBox.hidden = false;
-        return;
-      }
-
       const user = appUsers.find(u => u.username.toLowerCase() === username && u.password === password);
 
       if (!user) {
-        errorText.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
-        errorBox.hidden = false;
+        errorBox.classList.remove("hidden");
         return;
       }
 
-      errorBox.hidden = true;
+      errorBox.classList.add("hidden");
       currentUser = user;
       sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
       enterApp();
@@ -912,41 +938,737 @@
           if (validUser) {
             currentUser = validUser;
             enterApp();
-            return;
           }
         } catch (e) {
           sessionStorage.removeItem(STORAGE_KEYS.SESSION);
         }
       }
-      // Ensure login screen is shown exclusively when no active session exists
-      document.getElementById("login-screen").hidden = false;
-      document.getElementById("app-shell").hidden = true;
     }
 
     function logout() {
       currentUser = null;
       sessionStorage.removeItem(STORAGE_KEYS.SESSION);
-      const appShell = document.getElementById("app-shell");
-      const loginScreen = document.getElementById("login-screen");
-      appShell.hidden = true;
-      appShell.classList.remove("flex");
-      loginScreen.hidden = false;
-      document.getElementById("login-form").reset();
-      document.getElementById("login-error").hidden = true;
-      const pwdInput = document.getElementById("password-input");
-      const icon = document.getElementById("toggle-password-icon");
-      pwdInput.type = "password";
-      icon.classList.remove("fa-eye-slash");
-      icon.classList.add("fa-eye");
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("flex");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-password").value = "";
     }
 
     // ==================== ENTER APP & STRICT ROLE ISOLATION ====================
     function enterApp() {
-      const loginScreen = document.getElementById("login-screen");
-      const appShell = document.getElementById("app-shell");
-      loginScreen.hidden = true;
-      appShell.hidden = false;
-      appShell.classList.add("flex");
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("app-view").classList.add("flex");
 
       // Set Header Info
       document.getElementById("header-user-name").textContent = currentUser.fullName;
+
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      const adminTabs = document.getElementById("admin-nav-tabs");
+      const adminBranchFilterWrapper = document.getElementById("admin-branch-filter-wrapper");
+      const officerFilterWrapper = document.getElementById("officer-filter-wrapper");
+
+      if (isAdmin) {
+        document.getElementById("header-branch-text").textContent = "صلاحية شاملة: جميع الفروع (145 فرع)";
+        document.getElementById("header-user-role").textContent = "مدير النظام / العمليات";
+        document.getElementById("scope-banner-title").textContent = "وضع الإدارة الشامل - عرض جميع الفروع وإدارة المستخدمين";
+        adminTabs.classList.remove("hidden");
+        adminBranchFilterWrapper.classList.remove("hidden");
+        officerFilterWrapper.classList.remove("lg:col-span-3");
+        officerFilterWrapper.classList.add("lg:col-span-2");
+        renderUsersTable();
+      } else {
+        document.getElementById("header-branch-text").textContent = `فرع ${currentUser.branchName} (كود: ${currentUser.branchCode})`;
+        document.getElementById("header-user-role").textContent = `مستخدم فرع مقيد بكود (${currentUser.branchCode})`;
+        document.getElementById("scope-banner-title").textContent = `بيانات فرع (${currentUser.branchName} - كود ${currentUser.branchCode}) فقط — للعرض فقط وغير قابلة للتعديل`;
+        adminTabs.classList.add("hidden");
+        adminBranchFilterWrapper.classList.add("hidden");
+        officerFilterWrapper.classList.remove("lg:col-span-2");
+        officerFilterWrapper.classList.add("lg:col-span-3");
+      }
+
+      switchTab("clients");
+      populateOfficerFilter();
+      applyFilters();
+    }
+
+    function switchTab(tabName) {
+      const clientsSection = document.getElementById("section-clients");
+      const adminSection = document.getElementById("section-admin");
+      const btnClients = document.getElementById("tab-btn-clients");
+      const btnAdmin = document.getElementById("tab-btn-admin");
+
+      if (tabName === "admin" && (currentUser.role === "admin" || currentUser.branchCode === "ALL")) {
+        clientsSection.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        btnAdmin.classList.add("bg-emerald-600", "text-white");
+        btnAdmin.classList.remove("text-slate-300");
+        btnClients.classList.remove("bg-emerald-600", "text-white");
+        btnClients.classList.add("text-slate-300");
+      } else {
+        adminSection.classList.add("hidden");
+        clientsSection.classList.remove("hidden");
+        btnClients.classList.add("bg-emerald-600", "text-white");
+        btnClients.classList.remove("text-slate-300");
+        btnAdmin.classList.remove("bg-emerald-600", "text-white");
+        btnAdmin.classList.add("text-slate-300");
+      }
+    }
+
+    // ==================== CORE DATA ACCESS (STRICTLY SCOPED BY USER BRANCH) ====================
+    function getAuthorizedRecords() {
+      if (!currentUser) return [];
+      if (currentUser.role === "admin" || currentUser.branchCode === "ALL") {
+        return allClientRecords;
+      }
+      // Strictly filter by the user's assigned branchCode
+      const allowedCode = String(currentUser.branchCode).trim();
+      return allClientRecords.filter(r => String(r.branchCode).trim() === allowedCode);
+    }
+
+    function populateBranchDropdowns() {
+      // Merge master 145 branches with any dynamically imported branches from Excel
+      const branchMap = new Map();
+      ALL_BRANCHES_MASTER.forEach(b => branchMap.set(String(b.code).trim(), b.name));
+      allClientRecords.forEach(r => {
+        if (r.branchCode && r.branchName) {
+          branchMap.set(String(r.branchCode).trim(), String(r.branchName).trim());
+        }
+      });
+
+      const sortedBranches = Array.from(branchMap.entries())
+        .map(([code, name]) => ({ code, name }))
+        .sort((a, b) => Number(a.code) - Number(b.code));
+
+      // 1. Admin User Creation Dropdown
+      const userBranchSelect = document.getElementById("user-branch-select");
+      userBranchSelect.innerHTML = `<option value="ALL">مدير النظام - جميع الفروع (Admin)</option>`;
+      sortedBranches.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = `${b.code}|${b.name}`;
+        opt.textContent = `${b.code} - ${b.name}`;
+        userBranchSelect.appendChild(opt);
+      });
+
+      // 2. Admin Filter Dropdown (Only shows branches present in current dataset)
+      const activeBranchCodes = new Set(allClientRecords.map(r => String(r.branchCode).trim()));
+      const filterBranchSelect = document.getElementById("filter-branch");
+      filterBranchSelect.innerHTML = `<option value="">كل الفروع (${activeBranchCodes.size} فرع)</option>`;
+      sortedBranches
+        .filter(b => activeBranchCodes.has(b.code))
+        .forEach(b => {
+          const opt = document.createElement("option");
+          opt.value = b.code;
+          opt.textContent = `فرع ${b.code} - ${b.name}`;
+          filterBranchSelect.appendChild(opt);
+        });
+    }
+
+    function populateOfficerFilter() {
+      const authorized = getAuthorizedRecords();
+      const officers = [...new Set(authorized.map(r => r.officer).filter(Boolean))].sort();
+      const select = document.getElementById("filter-officer");
+      select.innerHTML = `<option value="">كل مسئولي الائتمان (${officers.length})</option>`;
+      officers.forEach(off => {
+        const opt = document.createElement("option");
+        opt.value = off;
+        opt.textContent = off;
+        select.appendChild(opt);
+      });
+    }
+
+    // ==================== FILTERING, KPIS & TABLE RENDERING ====================
+    function applyFilters() {
+      const authorized = getAuthorizedRecords();
+      const searchQuery = document.getElementById("filter-search").value.trim().toLowerCase();
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      const branchFilter = isAdmin ? document.getElementById("filter-branch").value : "";
+      const officerFilter = document.getElementById("filter-officer").value;
+      const iscoreFilter = document.getElementById("filter-iscore").value;
+      const noteStatusFilter = document.getElementById("filter-note-status").value;
+
+      filteredRecords = authorized.filter(rec => {
+        // Branch filter (admin only)
+        if (branchFilter && String(rec.branchCode).trim() !== branchFilter) return false;
+
+        // Officer filter
+        if (officerFilter && rec.officer !== officerFilter) return false;
+
+        // ISCORE filter
+        if (iscoreFilter && String(rec.iscore).trim() !== iscoreFilter) return false;
+
+        // Note status filter
+        const noteObj = savedNotesMap[getRecordKey(rec)];
+        const hasNote = Boolean(noteObj && (noteObj.note || noteObj.status));
+        if (noteStatusFilter === "has_note" && !hasNote) return false;
+        if (noteStatusFilter === "no_note" && hasNote) return false;
+        if (noteStatusFilter && noteStatusFilter !== "has_note" && noteStatusFilter !== "no_note") {
+          if (!noteObj || noteObj.status !== noteStatusFilter) return false;
+        }
+
+        // Text search
+        if (searchQuery) {
+          const haystack = `${rec.clientName} ${rec.clientCode} ${rec.requestId} ${rec.mobile} ${rec.activity}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+
+        return true;
+      });
+
+      currentPage = 1;
+      updateKPIs(filteredRecords);
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-branch").value = "";
+      document.getElementById("filter-officer").value = "";
+      document.getElementById("filter-iscore").value = "";
+      document.getElementById("filter-note-status").value = "";
+      applyFilters();
+    }
+
+    function updateKPIs(records) {
+      const totalClients = records.length;
+      const totalAmount = records.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      let notedCount = 0;
+
+      records.forEach(r => {
+        const n = savedNotesMap[getRecordKey(r)];
+        if (n && (n.note || n.status)) notedCount++;
+      });
+
+      const pendingCount = totalClients - notedCount;
+      const percent = totalClients > 0 ? Math.round((notedCount / totalClients) * 100) : 0;
+
+      document.getElementById("kpi-total-clients").textContent = totalClients.toLocaleString("ar-EG");
+      document.getElementById("kpi-total-amount").textContent = `${totalAmount.toLocaleString("en-US")} ج.م`;
+      document.getElementById("kpi-noted-clients").textContent = notedCount.toLocaleString("ar-EG");
+      document.getElementById("kpi-noted-percent").textContent = `نسبة الإنجاز: ${percent}%`;
+      document.getElementById("kpi-pending-clients").textContent = pendingCount.toLocaleString("ar-EG");
+
+      const isAdmin = currentUser.role === "admin" || currentUser.branchCode === "ALL";
+      document.getElementById("kpi-branch-sub").textContent = isAdmin
+        ? "إجمالي الفروع المعروضة"
+        : `فرع ${currentUser.branchName} (${currentUser.branchCode})`;
+    }
+
+    function formatMobileNumber(raw) {
+      if (!raw) return "-";
+      let digits = String(raw).replace(/\D/g, "");
+      if (digits.length === 10 && digits.startsWith("1")) {
+        digits = "0" + digits;
+      } else if (digits.startsWith("201") && digits.length === 12) {
+        digits = "0" + digits.slice(2);
+      }
+      return digits || String(raw);
+    }
+
+    function getIscoreBadge(score) {
+      const s = String(score || "").trim();
+      if (s === "ممتاز") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">ممتاز</span>`;
+      if (s === "جيد جدا") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200">جيد جدا</span>`;
+      if (s === "مرضي") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">مرضي</span>`;
+      if (s === "غير مرضي") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">غير مرضي</span>`;
+      if (s === "مخاطر مرتفعة") return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">مخاطر مرتفعة</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${s || "بدون بيانات"}</span>`;
+    }
+
+    function getStatusTagBadge(status) {
+      if (!status) return "";
+      if (status.includes("يرغب")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 mb-1">${status}</span>`;
+      if (status.includes("رافض")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800 mb-1">${status}</span>`;
+      if (status.includes("مغلق")) return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 mb-1">${status}</span>`;
+      return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 mb-1">${status}</span>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("clients-table-body");
+      const emptyState = document.getElementById("empty-state");
+      const total = filteredRecords.length;
+
+      document.getElementById("filtered-count-badge").textContent = `${total.toLocaleString("ar-EG")} عميل`;
+
+      if (total === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        document.getElementById("pagination-info").textContent = "عرض 0 من أصل 0";
+        document.getElementById("page-indicator").textContent = "صفحة 0 من 0";
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      const totalPages = Math.ceil(total / pageSize);
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, total);
+      const pageSlice = filteredRecords.slice(startIdx, endIdx);
+
+      const rowsHtml = pageSlice.map((rec, idx) => {
+        const key = getRecordKey(rec);
+        const noteData = savedNotesMap[key];
+        const formattedPhone = formatMobileNumber(rec.mobile);
+        const waPhone = formattedPhone.startsWith("0") ? `2${formattedPhone}` : formattedPhone;
+        const delayVal = Number(rec.delay) || 0;
+        const delayBadge = delayVal > 0
+          ? `<span class="px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700">${delayVal} يوم</span>`
+          : `<span class="text-slate-400 font-semibold">0</span>`;
+
+        const noteCellContent = noteData && (noteData.note || noteData.status)
+          ? `<div class="whitespace-normal max-w-[260px]">
+              ${getStatusTagBadge(noteData.status)}
+              <p class="text-xs text-slate-800 font-medium leading-snug line-clamp-2" title="${escapeHtml(noteData.note)}">${escapeHtml(noteData.note)}</p>
+              <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+                <span><i class="fa-solid fa-user-pen ml-0.5"></i> ${escapeHtml(noteData.updatedBy || "")}</span>
+                <button type="button" onclick="openNoteModal('${key}')" class="text-emerald-700 hover:text-emerald-900 font-bold underline">تعديل</button>
+              </div>
+            </div>`
+          : `<button type="button" onclick="openNoteModal('${key}')"
+              class="w-full py-1.5 px-3 rounded-lg border border-dashed border-emerald-400 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>إضافة ملاحظة متابعة</span>
+            </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition select-none">
+            <td class="py-2.5 px-3 text-center text-slate-400 font-semibold border-l border-slate-100">${startIdx + idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-700 border-l border-slate-100 text-center bg-slate-50/40">${escapeHtml(rec.branchCode)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800 border-l border-slate-100">${escapeHtml(rec.branchName)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.clientCode)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 border-l border-slate-100">${escapeHtml(rec.clientName)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.requestId)}</td>
+            <td class="py-2.5 px-3 border-l border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-slate-700" dir="ltr">${escapeHtml(formattedPhone)}</span>
+                ${formattedPhone !== "-" ? `
+                  <a href="tel:${formattedPhone}" title="اتصال هاتفي" class="w-6 h-6 rounded-md bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-phone text-[10px]"></i>
+                  </a>
+                  <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" title="مراسلة واتساب" class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-brands fa-whatsapp text-xs"></i>
+                  </a>
+                ` : ""}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-600 border-l border-slate-100">${escapeHtml(rec.activity || "-")}</td>
+            <td class="py-2.5 px-3 font-bold text-emerald-800 border-l border-slate-100">${Number(rec.amount || 0).toLocaleString("en-US")}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-700 border-l border-slate-100">${Number(rec.installment || 0).toLocaleString("en-US")}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600 border-l border-slate-100">${escapeHtml(rec.installmentsCount || "-")}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-700 border-l border-slate-100">${escapeHtml(rec.cycle || "-")}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 border-l border-slate-100">${escapeHtml(rec.endDate || "-")}</td>
+            <td class="py-2.5 px-3 text-center border-l border-slate-100">${delayBadge}</td>
+            <td class="py-2.5 px-3 border-l border-slate-100">${getIscoreBadge(rec.iscore)}</td>
+            <td class="py-2.5 px-3 text-slate-700 font-medium border-l border-slate-100">${escapeHtml(rec.officer || "-")}</td>
+            <td class="py-2.5 px-3 text-slate-600 border-l border-slate-100">${escapeHtml(rec.legalAction || "لا يوجد")}</td>
+            <!-- Editable Notes Column -->
+            <td class="py-2.5 px-3 bg-emerald-50/30 sticky-col-left shadow-[-4px_0_8px_rgba(0,0,0,0.04)] border-r border-emerald-100 select-text">
+              ${noteCellContent}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rowsHtml;
+
+      // Update Pagination UI
+      document.getElementById("pagination-info").textContent = `عرض ${(startIdx + 1).toLocaleString("ar-EG")} - ${endIdx.toLocaleString("ar-EG")} من أصل ${total.toLocaleString("ar-EG")} عميل`;
+      document.getElementById("page-indicator").textContent = `صفحة ${currentPage} من ${totalPages}`;
+      document.getElementById("btn-first-page").disabled = currentPage <= 1;
+      document.getElementById("btn-prev-page").disabled = currentPage <= 1;
+      document.getElementById("btn-next-page").disabled = currentPage >= totalPages;
+      document.getElementById("btn-last-page").disabled = currentPage >= totalPages;
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.ceil(filteredRecords.length / pageSize);
+      const next = currentPage + delta;
+      if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        renderTable();
+      }
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderTable();
+    }
+
+    function goToLastPage() {
+      currentPage = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+      renderTable();
+    }
+
+    function changePageSize() {
+      pageSize = Number(document.getElementById("page-size-select").value) || 25;
+      currentPage = 1;
+      renderTable();
+    }
+
+    // ==================== NOTES MODAL (ONLY EDITABLE FIELD) ====================
+    function openNoteModal(recordKey) {
+      const rec = getAuthorizedRecords().find(r => getRecordKey(r) === recordKey);
+      if (!rec) {
+        showToast("غير مصرح لك بالوصول إلى سجل هذا العميل.", "error");
+        return;
+      }
+
+      document.getElementById("modal-record-key").value = recordKey;
+      document.getElementById("modal-client-subtitle").textContent = `${rec.clientName} (كود: ${rec.clientCode})`;
+      document.getElementById("modal-branch").textContent = `${rec.branchName} (${rec.branchCode})`;
+      document.getElementById("modal-request-id").textContent = rec.requestId;
+      document.getElementById("modal-amount-phone").textContent = `${Number(rec.amount || 0).toLocaleString("en-US")} ج.م | ${formatMobileNumber(rec.mobile)}`;
+
+      const existing = savedNotesMap[recordKey];
+      document.getElementById("modal-followup-status").value = existing?.status || "";
+      document.getElementById("modal-note-text").value = existing?.note || "";
+
+      const infoBox = document.getElementById("modal-last-updated-info");
+      if (existing && existing.updatedAt) {
+        infoBox.classList.remove("hidden");
+        document.getElementById("modal-last-updated-text").textContent = `آخر تحديث بواسطة: ${existing.updatedBy} بتاريخ ${existing.updatedAt}`;
+      } else {
+        infoBox.classList.add("hidden");
+      }
+
+      const modal = document.getElementById("note-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("modal-note-text").focus();
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById("note-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveClientNote(e) {
+      e.preventDefault();
+      const key = document.getElementById("modal-record-key").value;
+      const status = document.getElementById("modal-followup-status").value.trim();
+      const note = document.getElementById("modal-note-text").value.trim();
+
+      const now = new Date();
+      const timestamp = now.toLocaleDateString("ar-EG") + " - " + now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+      savedNotesMap[key] = {
+        status,
+        note,
+        updatedBy: currentUser.fullName,
+        updatedAt: timestamp
+      };
+
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(savedNotesMap));
+      closeNoteModal();
+      updateKPIs(filteredRecords);
+      renderTable();
+      showToast("تم حفظ ملاحظة المتابعة بنجاح.", "success");
+    }
+
+    // ==================== EXCEL IMPORT & EXPORT (SHEETJS) ====================
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+
+          // Prefer sheet named 'تفاصيل العملاء المنسحبين -  (2)' or containing 'تفاصيل', fallback to first sheet
+          let targetSheetName = workbook.SheetNames.find(name => name.includes("تفاصيل العملاء المنسحبين")) || workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[targetSheetName];
+          const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast("ملف الإكسل فارغ أو لا يحتوي على صفوف بيانات.", "error");
+            return;
+          }
+
+          const parsedRecords = rawRows
+            .map(row => {
+              // Normalize keys by trimming whitespace
+              const norm = {};
+              Object.keys(row).forEach(k => {
+                norm[k.trim()] = row[k];
+              });
+
+              const branchCode = String(norm["كود الفرع"] ?? "").trim();
+              const branchName = String(norm["التجميع"] ?? "").trim();
+              const clientCode = String(norm["كود العميل"] ?? "").trim();
+              const clientName = String(norm["اسم العميل"] ?? "").trim();
+              const requestId = String(norm["رقم الطلب"] ?? "").trim();
+
+              if (!clientName && !clientCode && !requestId) return null;
+
+              // Format Excel serial date if needed
+              let endDateVal = norm["تاريخ الانتهاء"];
+              if (typeof endDateVal === "number" && endDateVal > 20000) {
+                const jsDate = new Date(Math.round((endDateVal - 25569) * 86400 * 1000));
+                endDateVal = jsDate.toLocaleDateString("en-GB");
+              } else {
+                endDateVal = String(endDateVal ?? "").trim();
+              }
+
+              const rec = {
+                branchCode,
+                branchName,
+                clientCode,
+                clientName,
+                requestId,
+                mobile: formatMobileNumber(norm["رقم الجوال5"] ?? norm["رقم الجوال"] ?? ""),
+                activity: String(norm["النشاط (قطاع العمل)"] ?? norm["النشاط"] ?? "").trim(),
+                amount: Number(norm["قيمة التمويل"]) || 0,
+                installment: Number(norm["القسط"]) || 0,
+                installmentsCount: norm["الأقساط"] ?? "",
+                cycle: norm["الدورة"] ?? "",
+                endDate: endDateVal,
+                delay: Number(norm["تاخير"] ?? norm["تأخير"]) || 0,
+                iscore: String(norm["ISCORE"] ?? "").trim(),
+                officer: String(norm["مسئول الإئتمان"] ?? norm["مسئول الائتمان"] ?? "").trim(),
+                legalAction: String(norm["الاجراء القانوني"] ?? "لا يوجد").trim()
+              };
+
+              // If the uploaded Excel already had a "الملاحظات" column, import it if no newer local note exists
+              const importedNote = String(norm["الملاحظات"] ?? "").trim();
+              const importedStatus = String(norm["حالة المتابعة"] ?? "").trim();
+              const key = getRecordKey(rec);
+              if ((importedNote || importedStatus) && !savedNotesMap[key]) {
+                savedNotesMap[key] = {
+                  status: importedStatus,
+                  note: importedNote,
+                  updatedBy: "مستورد من Excel",
+                  updatedAt: new Date().toLocaleDateString("ar-EG")
+                };
+              }
+
+              return rec;
+            })
+            .filter(Boolean);
+
+          allClientRecords = parsedRecords;
+          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(allClientRecords));
+          localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(savedNotesMap));
+
+          populateBranchDropdowns();
+          populateOfficerFilter();
+          applyFilters();
+
+          const statusBox = document.getElementById("upload-status-box");
+          statusBox.classList.remove("hidden");
+          document.getElementById("upload-status-title").textContent = `تم استيراد ${parsedRecords.length.toLocaleString("ar-EG")} سجل بنجاح!`;
+          document.getElementById("upload-status-details").textContent = `ورقة العمل: "${targetSheetName}" — تم الحفاظ على جميع الملاحظات المحفوظة وتحديث قائمة الفروع.`;
+          showToast(`تم تحميل ${parsedRecords.length} عميل من ملف الإكسل بنجاح`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast("حدث خطأ أثناء قراءة ملف الإكسل. تأكد من صحة تنسيق الملف.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportToExcel() {
+      const recordsToExport = filteredRecords.length > 0 ? filteredRecords : getAuthorizedRecords();
+      if (recordsToExport.length === 0) {
+        showToast("لا توجد بيانات لتصديرها.", "error");
+        return;
+      }
+
+      const exportRows = recordsToExport.map(rec => {
+        const noteObj = savedNotesMap[getRecordKey(rec)] || {};
+        return {
+          "كود الفرع": rec.branchCode,
+          "التجميع": rec.branchName,
+          "كود العميل": rec.clientCode,
+          "اسم العميل": rec.clientName,
+          "رقم الطلب": rec.requestId,
+          "رقم الجوال5": formatMobileNumber(rec.mobile),
+          "النشاط (قطاع العمل)": rec.activity,
+          "قيمة التمويل": rec.amount,
+          "القسط": rec.installment,
+          "الأقساط": rec.installmentsCount,
+          "الدورة": rec.cycle,
+          "تاريخ الانتهاء": rec.endDate,
+          "تاخير": rec.delay,
+          "ISCORE": rec.iscore,
+          "مسئول الإئتمان": rec.officer,
+          "الاجراء القانوني": rec.legalAction,
+          "حالة المتابعة": noteObj.status || "",
+          "الملاحظات": noteObj.note || "",
+          "تم التحديث بواسطة": noteObj.updatedBy || "",
+          "تاريخ التحديث": noteObj.updatedAt || ""
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "متابعة العملاء المنسحبين");
+
+      const branchTag = (currentUser.role === "admin" || currentUser.branchCode === "ALL")
+        ? "جميع_الفروع"
+        : `فرع_${currentUser.branchName}_${currentUser.branchCode}`;
+
+      XLSX.writeFile(workbook, `تقرير_العملاء_المنسحبين_${branchTag}.xlsx`);
+      showToast("تم تصدير ملف الإكسل بالملاحظات بنجاح.", "success");
+    }
+
+    function resetDemoData() {
+      allClientRecords = [...INITIAL_SAMPLE_DATA];
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(allClientRecords));
+      populateBranchDropdowns();
+      populateOfficerFilter();
+      applyFilters();
+      document.getElementById("upload-status-box").classList.add("hidden");
+      showToast("تمت استعادة البيانات التجريبية الافتراضية (32 عميل).", "success");
+    }
+
+    // ==================== ADMIN USER MANAGEMENT ====================
+    function renderUsersTable() {
+      const tbody = document.getElementById("users-table-body");
+      tbody.innerHTML = appUsers.map(u => {
+        const isAll = u.role === "admin" || u.branchCode === "ALL";
+        const badge = isAll
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-white">مدير النظام (جميع الفروع)</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">فرع ${escapeHtml(u.branchName)} (كود: ${escapeHtml(u.branchCode)})</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(u.fullName)}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-700">${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-500">${escapeHtml(u.password)}</td>
+            <td class="py-2.5 px-3">${badge}</td>
+            <td class="py-2.5 px-3 text-center space-x-1 space-x-reverse">
+              <button type="button" onclick="editUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white font-bold transition">
+                تعديل
+              </button>
+              ${u.username !== "admin" ? `
+                <button type="button" onclick="deleteUser('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white font-bold transition">
+                  حذف
+                </button>
+              ` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const originalUsername = document.getElementById("edit-user-original-username").value.trim();
+      const fullName = document.getElementById("user-fullname").value.trim();
+      const username = document.getElementById("user-username").value.trim().toLowerCase();
+      const password = document.getElementById("user-password").value.trim();
+      const branchVal = document.getElementById("user-branch-select").value;
+
+      if (!fullName || !username || !password) return;
+
+      // Check duplicate username
+      const exists = appUsers.find(u => u.username.toLowerCase() === username && u.username.toLowerCase() !== originalUsername.toLowerCase());
+      if (exists) {
+        showToast("اسم المستخدم مسجل بالفعل لموظف آخر.", "error");
+        return;
+      }
+
+      let role = "branch_user";
+      let branchCode = "";
+      let branchName = "";
+
+      if (branchVal === "ALL") {
+        role = "admin";
+        branchCode = "ALL";
+        branchName = "جميع الفروع";
+      } else {
+        const [code, name] = branchVal.split("|");
+        branchCode = code;
+        branchName = name;
+      }
+
+      const newUserObj = { username, password, fullName, role, branchCode, branchName };
+
+      if (originalUsername) {
+        const idx = appUsers.findIndex(u => u.username === originalUsername);
+        if (idx !== -1) appUsers[idx] = newUserObj;
+        showToast("تم تحديث بيانات المستخدم وصلاحية الفرع بنجاح.", "success");
+      } else {
+        appUsers.push(newUserObj);
+        showToast(`تم إنشاء حساب (${username}) وربطه بفرع ${branchName}.`, "success");
+      }
+
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(appUsers));
+      resetUserForm();
+      renderUsersTable();
+    }
+
+    function editUser(username) {
+      const user = appUsers.find(u => u.username === username);
+      if (!user) return;
+
+      document.getElementById("edit-user-original-username").value = user.username;
+      document.getElementById("user-fullname").value = user.fullName;
+      document.getElementById("user-username").value = user.username;
+      document.getElementById("user-password").value = user.password;
+
+      const select = document.getElementById("user-branch-select");
+      if (user.role === "admin" || user.branchCode === "ALL") {
+        select.value = "ALL";
+      } else {
+        select.value = `${user.branchCode}|${user.branchName}`;
+      }
+
+      document.getElementById("cancel-edit-user-btn").classList.remove("hidden");
+      document.getElementById("save-user-btn").innerHTML = `<i class="fa-solid fa-check"></i><span>تحديث بيانات المستخدم</span>`;
+    }
+
+    function deleteUser(username) {
+      if (username === "admin") return;
+      appUsers = appUsers.filter(u => u.username !== username);
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(appUsers));
+      renderUsersTable();
+      showToast("تم حذف المستخدم من النظام.", "success");
+    }
+
+    function resetUserForm() {
+      document.getElementById("edit-user-original-username").value = "";
+      document.getElementById("user-form").reset();
+      document.getElementById("cancel-edit-user-btn").classList.add("hidden");
+      document.getElementById("save-user-btn").innerHTML = `<i class="fa-solid fa-user-plus"></i><span>حفظ المستخدم وربطه بالفرع</span>`;
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgClass = type === "error"
+        ? "bg-rose-900 border-rose-700 text-white"
+        : "bg-slate-900 border-emerald-500 text-white";
+      const iconClass = type === "error"
+        ? "fa-circle-exclamation text-rose-400"
+        : "fa-circle-check text-emerald-400";
+
+      toast.className = `pointer-events-auto border-r-4 ${bgClass} px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2.5 animate-fade-in`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
